@@ -1,6 +1,5 @@
 /* 時計、字幕、章の題、出来事の一覧、再生バー */
 import { element, MODE, state } from './state.js';
-import { speak } from './sound.js';
 
 const CHAPTER_CARD_FROM = 0.25;
 const CHAPTER_CARD_TO = 4.6;
@@ -21,7 +20,7 @@ function setText(id, text) {
 
 const minutesAndSeconds = (time) => `${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, '0')}`;
 
-export const captionAt = (story, time) => story.captions.find(([from, to]) => time >= from && time < to)?.[2] || '';
+const captionAt = (story, time) => story.captions.find(([from, to]) => time >= from && time < to)?.[2] || '';
 
 function chapterAt(chapters, time) {
   let current = 0;
@@ -41,7 +40,7 @@ export function updateHud(story) {
   setText('ck', clock);
 
   const caption = state.mode === MODE.guide ? '' : captionAt(story, time);
-  if (setText('cap', caption) && state.playing) speak(caption);
+  setText('cap', caption);
   element('cap').hidden = !caption;
 
   updateChapter(story.chapters);

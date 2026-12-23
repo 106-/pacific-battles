@@ -19,7 +19,7 @@ export const state = {
 
   labels: true,
   sound: true,
-  voice: false,
+  voice: true,
 
   shotStage: '', // 番組カメラが映している舞台の名前
   stageName: '', // 実際に表示している舞台の名前（図鑑では studio）

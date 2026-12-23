@@ -6,6 +6,7 @@ import { camera } from './renderer.js';
 import { state } from './state.js';
 
 const VOLUME = 0.7;
+const VOLUME_UNDER_VOICE = 0.35; // 読み上げを聞き取れるよう、効果音を下げる
 let context;
 let master;
 let engine; // 発動機の音量とこもり具合
@@ -71,10 +72,14 @@ function createAudio() {
   chord.connect(master);
 }
 
+export const getAudioContext = () => context;
 export const suspendAudio = () => context?.suspend();
 export const resumeAudio = () => context?.resume();
-export const updateVolume = () =>
-  context && master.gain.setTargetAtTime(state.sound ? VOLUME : 0, context.currentTime, 0.05);
+export function updateVolume() {
+  if (!context) return;
+  const volume = state.voice ? VOLUME_UNDER_VOICE : VOLUME;
+  master.gain.setTargetAtTime(state.sound ? volume : 0, context.currentTime, 0.05);
+}
 export const silenceEngine = () => engine?.gain.gain.setTargetAtTime(0, context.currentTime, 0.1);
 
 /** 爆発音。遠いほど小さく、遅れて届く */
@@ -131,30 +136,5 @@ export function updateSound(previousTime, time, gunfire) {
   if (state.playing && battle && time > nextGunfire) {
     nextGunfire = time + 0.07 + Math.random() * (battle[2] ?? 0.26);
     playBlast(0.09 + Math.random() * 0.1, 500 + Math.random() * 900);
-  }
-}
-
-/** 字幕の読み上げ。空文字なら止める */
-export function speak(text) {
-  try {
-    speechSynthesis.cancel();
-    if (!state.voice || !text) return;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'ja-JP';
-    utterance.rate = 1.12;
-    speechSynthesis.speak(utterance);
-  } catch {
-    // 読み上げに対応しないブラウザでは何もしない
-  }
-}
-
-/** 日本語の声が使えるようになるたびに onChange(使えるか) を呼ぶ */
-export function watchJapaneseVoice(onChange) {
-  try {
-    const check = () => onChange(speechSynthesis.getVoices().some((voice) => voice.lang.startsWith('ja')));
-    check();
-    speechSynthesis.addEventListener('voiceschanged', check);
-  } catch {
-    // 読み上げに対応しないブラウザでは、ボタンを隠したままにする
   }
 }

@@ -18,6 +18,11 @@ const intro = (page) => `
     </div>
   </main>`;
 
+const closeButton = `
+  <a id="close" href="#/" aria-label="作品一覧に戻る" title="作品一覧に戻る">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+  </a>`;
+
 /** 日時、出来事、位置図、章の題、字幕 */
 const overlays = (page) => `
   <header id="top">
@@ -55,7 +60,7 @@ const controls = (page) => `
       ${button('sp', '1倍速')}
       ${button('lbtn', '名称', 'aria-pressed="true"')}
       ${button('snd', '音', 'aria-pressed="true"')}
-      ${button('vo', '読み上げ', 'aria-pressed="false" hidden')}
+      ${button('vo', '読み上げ', 'aria-pressed="true"')}
       ${button('back', '番組カメラに戻る', 'hidden')}
       ${button('zu', page.guideButton, page.guideLabel ? `aria-label="${page.guideLabel}"` : '')}
     </div>
@@ -112,6 +117,7 @@ export function mountPage(id, page) {
     `<canvas id="gl" aria-label="${page.title}の3D再現映像"></canvas>`,
     '<div id="labels" aria-hidden="true"></div>',
     overlays(page),
+    closeButton,
     controls(page),
     chapterMenu,
     shipGuide(page),

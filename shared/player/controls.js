@@ -1,18 +1,11 @@
 /* ボタン、再生バー、キーボードの操作 */
 import { clamp } from '../math.js';
+import { bindAutoHide } from './auto-hide.js';
 import { bindFreeCamera, enterFreeCamera } from './free-camera.js';
-import { captionAt, setSeeking } from './hud.js';
+import { setSeeking } from './hud.js';
+import { loadNarration, resetNarration } from './narration.js';
 import { closeGuide, initShipGuide } from './ship-guide.js';
-import {
-  resetGunfire,
-  resumeAudio,
-  silenceEngine,
-  speak,
-  startAudio,
-  suspendAudio,
-  updateVolume,
-  watchJapaneseVoice,
-} from './sound.js';
+import { resetGunfire, resumeAudio, silenceEngine, startAudio, suspendAudio, updateVolume } from './sound.js';
 import { element, MODE, setMode, state } from './state.js';
 
 export const showEndCard = (isOn) => (element('end').hidden = !isOn);
@@ -23,7 +16,23 @@ export function setPlaying(isPlaying) {
   element('pp').dataset.on = isPlaying ? 1 : 0;
   if (isPlaying) return;
   silenceEngine();
-  speak('');
+}
+
+/** 読み上げの音声モデルを読み込む。失敗しても映像は続ける */
+export async function prepareNarration() {
+  const button = element('vo');
+  button.textContent = '読み上げ 準備中';
+  try {
+    await loadNarration();
+    button.textContent = '読み上げ';
+  } catch (error) {
+    console.error(error);
+    button.textContent = '読み上げ不可';
+    button.disabled = true;
+    button.setAttribute('aria-pressed', false);
+    state.voice = false;
+    updateVolume();
+  }
 }
 
 /** player: 循環参照を避けるため、必要な関数 {shotAt, renderFrame} を受け取る */
@@ -33,6 +42,7 @@ export function bindControls(battle, { shotAt, renderFrame }) {
   function seek(time) {
     state.time = clamp(time, 0, story.duration);
     resetGunfire();
+    resetNarration();
     showEndCard(false);
     if (state.mode === MODE.guide) closeGuide();
     if (state.mode === MODE.free && shotAt(state.time).stage !== state.shotStage) setMode(MODE.show);
@@ -40,6 +50,7 @@ export function bindControls(battle, { shotAt, renderFrame }) {
 
   function start() {
     startAudio();
+    updateVolume();
     state.started = true;
     document.body.classList.add('on');
     element('intro').hidden = true;
@@ -123,8 +134,7 @@ export function bindControls(battle, { shotAt, renderFrame }) {
       startAudio();
       updateVolume();
     });
-    bindToggle('vo', 'voice', () => speak(captionAt(story, state.time)));
-    watchJapaneseVoice((isAvailable) => (element('vo').hidden = !isAvailable));
+    bindToggle('vo', 'voice', updateVolume);
   }
 
   function bindKeyboard() {
@@ -152,6 +162,7 @@ export function bindControls(battle, { shotAt, renderFrame }) {
   bindChapters();
   bindToggles();
   bindKeyboard();
+  bindAutoHide();
   initShipGuide(battle.shipGuide, { ...battle.guideOptions, setPlaying });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) suspendAudio();

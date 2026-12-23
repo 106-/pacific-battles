@@ -9,10 +9,12 @@ import { createStages, runFrameTasks, scene, stages } from '../show/stage.js';
 import { updateTimed } from '../world/effects/timed.js';
 import { updateRigging } from '../world/materials.js';
 import { uniforms } from '../world/uniforms.js';
-import { bindControls, setPlaying, showEndCard } from './controls.js';
+import { updateAutoHide } from './auto-hide.js';
+import { bindControls, prepareNarration, setPlaying, showEndCard } from './controls.js';
 import { applyOrbit, isWide, limits, orbit } from './free-camera.js';
 import { updateHud } from './hud.js';
 import { initLabels, updateLabels } from './labels.js';
+import { playbackSpeed, updateNarration } from './narration.js';
 import {
   adaptQuality,
   camera,
@@ -193,7 +195,7 @@ function loop(now) {
   lastFrame = now;
   const previousTime = state.time;
   if (state.playing && state.mode !== MODE.guide) {
-    state.time = Math.min(battle.story.duration, state.time + elapsed * state.speed);
+    state.time = Math.min(battle.story.duration, state.time + elapsed * playbackSpeed());
     if (state.time >= battle.story.duration) {
       setPlaying(false);
       showEndCard(true);
@@ -203,6 +205,8 @@ function loop(now) {
   renderFrame(state.time, elapsed);
   if (state.started) {
     updateHud(battle.story);
+    updateNarration(battle.story.captions);
+    updateAutoHide();
     updateSound(previousTime, state.time, battle.gunfire);
     if (++frameCount % 3 === 0) updateMap();
   }
@@ -266,6 +270,7 @@ export async function startPlayer(definition) {
     element('go').disabled = false;
     element('go').textContent = '再生する';
     requestAnimationFrame(loop);
+    prepareNarration();
   } catch (error) {
     console.error(error);
     showFailure('3D表示の準備中に問題が起きました。再読み込みしてください。');

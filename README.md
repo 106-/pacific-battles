@@ -51,6 +51,12 @@ HTMLは `index.html` の1枚だけで、`shared/router.js` がURLのハッシュ
 
 `vendor/three.min.js` は three.js r160（MIT License）です。書体は Google Fonts から読み込みます。
 
+## 読み上げ
+
+字幕の読み上げには [chibi-tts](https://github.com/simulacra-inc/chibi-tts) を使い、ブラウザの中で音声を作ります。`vendor/chibi-runtime/` に chibi-runtime 0.4.0 の必要な部分と音声モデル（どちらも Apache License 2.0）を置いてあり、外部のサーバーとは通信しません。読み上げは最初からオンで、作品を開くとモデル（約10MB）も読み込みます。2回目からはブラウザに保存した分を使います。
+
+読み間違える艦名や地名は `shared/player/readings.js` に読みを足して直します。
+
 ## 手元で見る
 
 ```
