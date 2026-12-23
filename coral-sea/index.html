@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>珊瑚海海戦 3D再現</title>
+<meta name="description" content="1942年5月の珊瑚海海戦を、ドキュメンタリー番組のようなカメラワークで見せる3D俯瞰再現。珊瑚海の立体地図で両軍の動きを追い、ツラギ、祥鳳、翔鶴、レキシントンとヨークタウンの各戦場へ降りて攻撃と被害を時系列で再生する。章選択、自由カメラ、艦艇と航空機の図鑑つき。"><meta property="og:type" content="website"><meta property="og:url" content="https://106-.github.io/pacific-battles/coral-sea/"><meta property="og:image" content="https://106-.github.io/pacific-battles/img/coral-sea.jpg"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="珊瑚海海戦 3D再現"><meta property="og:description" content="1942年5月の珊瑚海海戦を、ドキュメンタリー番組のようなカメラワークで見せる3D俯瞰再現。珊瑚海の立体地図で両軍の動きを追い、ツラギ、祥鳳、翔鶴、レキシントンとヨークタウンの各戦場へ降りて攻撃と被害を時系列で再生する。章選択、自由カメラ、艦艇と航空機の図鑑つき。"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%230b1f24%27/%3E%3Cpath d=%27M4 17h24l-4 7H8zM12 17v-5h7v5M15 12V6%27 fill=%27none%27 stroke=%27%23f6f1e4%27 stroke-width=%272.4%27/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f6f1e4;--dim:#c9cdc4;--sea:#12353c;--deep:#0b1f24;--red:#c8321f;--us:#8fc0dc;--min:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;--got:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--deep);color:var(--ink);font:500 16px/1.6 var(--got);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}button:focus-visible,input:focus-visible{outline:3px solid #ffd9a0;outline-offset:2px}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><style>.nav{color:var(--ink);font-size:16px;font-weight:700;text-underline-offset:5px;display:inline-block;padding:12px 0}.nav:focus-visible{outline:3px solid #ffd9a0;outline-offset:2px}#end .nav{margin:6px 26px 0 0}#intro .nav{margin-left:24px}
+</style></head><body>
+<canvas id="gl" aria-label="珊瑚海海戦の3D再現映像"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<style>
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;padding:2px 9px 3px;background:rgba(11,31,36,.84);border-bottom:2px solid var(--us);white-space:nowrap;line-height:1.35;font-size:14px;margin-bottom:22px;will-change:transform}
+.lb b{font-weight:700}.lb span{display:block;font-size:13px;color:#ffd2b8}.lb span:empty{display:none}
+.lb i{position:absolute;top:100%;margin-top:2px;width:1px;background:rgba(246,241,228,.75)}
+.lb.jp{border-color:var(--red)}.lb.kx span{color:#ff9f86}.lb.place{background:none;border:0;font-size:14px;text-shadow:0 1px 3px #061417,0 0 10px #061417}.lb.place.big{font:700 21px/1.3 var(--min)}
+</style>
+<header id="top"><p id="dt">1942年5月1日</p><p id="ck">5月1日</p><div id="ev" aria-live="polite"></div></header>
+<figure id="mapw" hidden><canvas id="map" width="480" height="424"></canvas><canvas id="tac" width="480" height="300"></canvas><figcaption>赤：日本 青：米豪</figcaption></figure>
+<style>
+#top{position:fixed;left:26px;top:20px;opacity:0;transition:opacity .5s;pointer-events:none;text-shadow:0 1px 4px rgba(6,20,23,.85)}.on #top{opacity:1}[data-mode=insp] #top,[data-mode=insp] #mapw{display:none}
+#top p{margin:0}#dt{font-size:14px}#ck{font:800 38px/1.15 var(--min);font-feature-settings:"tnum"}
+#ev{margin-top:12px;display:grid;gap:5px;justify-items:start}#ev p{background:var(--red);padding:3px 12px 4px;font-weight:700;font-size:15px;text-shadow:none;animation:ev .35s ease-out}@keyframes ev{from{transform:translateX(-24px);opacity:0}}
+#mapw{position:fixed;right:20px;top:20px;margin:0;width:212px}#mapw canvas{display:block;width:100%;height:auto;border:1px solid rgba(246,241,228,.55)}#tac{margin-top:6px}.lb.key{background:#f6f1e4;color:#12262c;border-color:var(--red);font-size:15px}#mapw figcaption{font-size:13px;text-align:right;text-shadow:0 1px 3px #061417}
+</style>
+<section id="card"><h2 id="ct"></h2><p id="cs"></p></section>
+<p id="cap" hidden></p>
+<style>
+#card{position:fixed;left:0;bottom:198px;padding:13px 46px 15px 26px;background:linear-gradient(90deg,rgba(200,50,31,.95) 60%,rgba(200,50,31,0));transform:translateX(-102%);opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s;pointer-events:none}
+#card.on{transform:none;opacity:1}#card h2{margin:0;font:800 34px/1.25 var(--min)}#card p{margin:2px 0 0;font-size:16px}
+#cap{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;margin:0;width:max-content;max-width:min(900px,calc(100vw - 36px));padding:7px 20px 9px;background:rgba(8,22,26,.76);font-weight:700;font-size:20px;line-height:1.55;text-align:center;word-break:auto-phrase;line-break:strict;text-wrap:pretty}
+</style>
+<nav id="ui" aria-label="再生操作">
+<div id="line"><input id="seek" type="range" min="0" max="306" step="0.1" value="0" aria-label="再生位置"><div id="chs"></div></div>
+<div id="btns"><button id="pp" aria-label="再生"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M7 4l13 8-13 8z"/><path class="b" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><span id="tm">0:00 / 5:06</span><button id="mn">章を選ぶ</button><button id="sp">1倍速</button><button id="lbtn" aria-pressed="true">名称</button><button id="snd" aria-pressed="true">音</button><button id="vo" aria-pressed="false" hidden>読み上げ</button><button id="back" hidden>番組カメラに戻る</button><button id="zu">艦・機体図鑑</button></div></nav>
+<aside id="menu" hidden><div class="hd"><h3>章を選ぶ</h3><button id="mclose">閉じる</button></div><div id="chl"></div></aside>
+<style>
+#ui{position:fixed;left:0;right:0;bottom:0;padding:26px 22px 12px;background:linear-gradient(transparent,rgba(6,18,21,.9) 55%);opacity:0;pointer-events:none;transition:opacity .4s}.on #ui{opacity:1;pointer-events:auto}
+#line{position:relative;height:20px}#seek{position:absolute;inset:0;width:100%;height:20px;margin:0;appearance:none;background:none;cursor:pointer;z-index:1}
+#seek::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--ink) var(--p,0%),rgba(246,241,228,.32) var(--p,0%))}#seek::-moz-range-track{height:4px;background:linear-gradient(90deg,var(--ink) var(--p,0%),rgba(246,241,228,.32) var(--p,0%))}
+#seek::-webkit-slider-thumb{appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--red);border:2px solid var(--ink)}#seek::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--red);border:2px solid var(--ink)}
+#chs button{position:absolute;top:3px;width:3px;height:14px;background:var(--ink);opacity:.8;pointer-events:none}
+#btns{display:flex;align-items:center;gap:4px;margin-top:2px}#btns button{min-height:44px;padding:0 13px;font-size:15px;font-weight:700;white-space:nowrap}#btns button:hover{background:rgba(246,241,228,.14)}#btns button[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+#pp{width:48px;padding:0 11px!important;flex:none}#pp svg{display:block;width:26px;fill:var(--ink)}#pp .b,#pp[data-on="1"] .a{display:none}#pp[data-on="1"] .b{display:block}#tm{font-size:14px;margin-right:auto;font-variant-numeric:tabular-nums;white-space:nowrap}#back{background:var(--red)!important}#zu{border:1px solid rgba(246,241,228,.6)}
+#menu{position:fixed;left:0;top:0;bottom:0;width:min(400px,100vw);background:rgba(11,31,36,.97);padding:16px 20px;overflow:auto;z-index:5}.hd{display:flex;justify-content:space-between;align-items:center}.hd h3{margin:0;font:800 24px/1.3 var(--min)}.hd button{min-height:44px;padding:0 10px;text-decoration:underline;text-underline-offset:4px}
+#chl button{display:block;width:100%;text-align:left;padding:9px 4px;border-top:1px solid rgba(246,241,228,.2)}#chl button:hover{background:rgba(246,241,228,.08)}#chl b{display:block}#chl span{font-size:14px;color:var(--dim)}
+</style>
+<aside id="info" hidden><h3 id="in"></h3><p id="is"></p><p id="id"></p><p id="if"></p><div id="ib"><button id="iprev">前へ</button><button id="inext">次へ</button><button id="ilist">一覧</button><button id="iclose">再現映像に戻る</button></div><div id="drawer" hidden><div id="list"></div></div></aside>
+<style>
+#info{position:fixed;left:26px;top:24px;width:min(370px,calc(100vw - 32px));max-height:calc(100% - 140px);display:flex;flex-direction:column;background:rgba(11,31,36,.88);padding:18px 22px 14px;border-top:5px solid var(--red)}#info h3{margin:0;font:800 27px/1.3 var(--min)}#info p{margin:7px 0 0}#is{font-weight:700;color:#ffd2b8}
+#ib{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:10px}#ib button{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}#drawer{overflow:auto;border-top:1px solid rgba(246,241,228,.3)}
+#list button{display:flex;width:100%;justify-content:space-between;gap:10px;min-height:44px;align-items:center;text-align:left;border-bottom:1px solid rgba(246,241,228,.15)}#list button[aria-current=true]{color:#ffb39c}#list span{font-size:14px;color:var(--dim)}
+[data-mode=insp] #cap,[data-mode=insp] #card{display:none}
+</style>
+<main id="intro"><div><h1>珊瑚海海戦</h1><p id="ld">1942年5月、互いの艦を一度も見ないまま戦った史上初の空母決戦を、海図と戦場の両方から3Dでたどります。</p><div id="load"><p id="lt">準備しています</p><div id="tr"><div id="bar"></div></div></div><button id="go" disabled>準備中</button><a class="nav" href="../">作品一覧</a><p id="nt">約5分。音が出ます。再生中に画面をドラッグすると自由に見回せます。時間と艦の間隔は圧縮し、航空機は約2倍、地図上の艦は大きく拡大しています。</p></div></main>
+<section id="end" hidden><div><h2>4日間の海戦が残したもの</h2><dl><div><dt>連合軍の死者</dt><dd>715人</dd></div><div><dt>日本側の死者</dt><dd>966人</dd></div><div><dt>連合軍の沈没艦</dt><dd>3隻</dd></div><div><dt>日本側の沈没艦</dt><dd>5隻</dd></div></dl><p>連合軍は空母レキシントンとシムス、ネオショーを、日本軍は軽空母・祥鳳、駆逐艦・菊月、掃海艇など3隻を失った。航空機の損失は米側が約70機、日本側が70〜97機とされる。ポートモレスビーが海から攻められることは、その後もなかった。</p><p id="src">出典：米海軍歴史遺産コマンドの資料と戦闘詳報、英語版ウィキペディアほか。死者数、命中数、時刻、位置には諸説があります。海岸線は公開地理データ、山の起伏と環礁、部隊の細かな航路、戦場での艦の並びは概略です。</p><button id="again">最初から見る</button><button id="look">この海を自由に見る</button><br><a class="nav" href="../midway/">次の作品：ミッドウェー海戦</a><a class="nav" href="../">作品一覧</a></div></section>
+<style>
+#intro{position:fixed;inset:0;display:flex;align-items:flex-end;background:linear-gradient(75deg,rgba(7,24,29,.93) 8%,rgba(7,24,29,.55) 42%,rgba(7,24,29,0) 75%);padding:clamp(20px,5vw,72px)}#intro>div{max-width:560px}#intro h1{margin:0;font:800 clamp(50px,10vw,104px)/1.08 var(--min);white-space:nowrap}#ld{font-size:19px;margin:14px 0 20px;max-width:27em}
+#go,#again,#look{min-height:54px;padding:0 34px;background:var(--red);font-weight:700;font-size:19px}#go:hover,#again:hover{background:#dc3d28}#go:disabled{background:#3a5258;cursor:default}#nt{font-size:14px;color:var(--dim);margin:16px 0 0;max-width:36em}
+#load{margin:0 0 16px}#load p{margin:0 0 6px;font-size:15px}#tr{height:4px;background:rgba(246,241,228,.25)}#bar{height:4px;width:0;background:var(--ink)}
+#end{position:fixed;inset:0 0 84px;display:grid;align-items:center;overflow:auto;background:rgba(7,24,29,.9);padding:clamp(18px,5vw,64px)}#end>div{max-width:900px;margin:auto;width:100%}#end h2{font:800 clamp(27px,4.4vw,44px)/1.25 var(--min);margin:0 0 18px;text-wrap:balance}
+#end dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 26px;margin:0 0 18px}#end dl div{border-top:3px solid var(--red);padding-top:8px}#end dt{font-size:15px;color:var(--dim)}#end dd{margin:0;font:800 34px/1.25 var(--min);white-space:nowrap}#end p{max-width:44em}#src{font-size:14px;color:var(--dim)}#look{background:none;border:1px solid var(--ink);font-size:17px}#again{margin-right:12px;font-size:17px}
+@media(max-width:760px){#end dl{grid-template-columns:repeat(2,minmax(0,1fr))}#end dd{font-size:28px}#mapw{width:132px;right:10px;top:12px}#mapw figcaption{display:none}#top{left:14px;top:12px}#ck{font-size:27px}#card{bottom:224px;padding:10px 34px 11px 16px}#card h2{font-size:25px}#card p{font-size:14px}#cap{font-size:16px;bottom:124px;padding:6px 13px 7px}#ui{padding:20px 12px 8px}#btns{overflow-x:auto;scrollbar-width:none}#btns{gap:1px}#btns button{padding:0 7px;font-size:14px}#pp{width:40px;padding:0 7px!important}#tm{margin-right:auto;font-size:13px}.lb{font-size:13px;padding:1px 7px 2px}.lb.place{font-size:13px}#info{left:0;right:0;top:0;width:100%;max-height:62%;padding:12px 16px 8px}#info h3{font-size:22px}#info p{font-size:15px;margin-top:4px}#end{inset:0 0 100px;align-items:start}#again,#look{margin-bottom:10px}}
+</style>
+<script src="../vendor/three.min.js"></script>
+<script src="assets.js"></script><script src="ships.js"></script><script src="world.js"></script><script src="show.js"></script><script src="app.js"></script>
+</body></html>
