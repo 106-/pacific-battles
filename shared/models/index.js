@@ -9,6 +9,7 @@ import { destroyer, fourStackDestroyer, simsHalves } from './destroyers.js';
 import { ModelBuilder } from './geometry.js';
 import * as japaneseAircraft from './japanese-aircraft.js';
 import * as japaneseBattleships from './japanese-battleships.js';
+import { hiyo, taiho } from './japanese-carriers-1944.js';
 import { burntCarrier, carrier, JAPANESE_CARRIERS, shoho } from './japanese-carriers.js';
 import * as japaneseCruisers from './japanese-cruisers.js';
 
@@ -39,6 +40,9 @@ export const shipModels = {
     carrier({ ...JAPANESE_CARRIERS.shokaku, hasCamouflage: true, deckColor: '#5f6d47', parkedPlanes: 0 }),
   shoho: () => shoho().build(),
   zuiho44: () => shoho({ hasCamouflage: true, color: '#5c6a58' }).build(),
+  taiho: () => taiho(),
+  taihoB: () => taiho({ isExploded: true }),
+  hiyo,
 
   yamato: japaneseBattleships.yamato,
   nagato: japaneseBattleships.nagato,
@@ -73,6 +77,7 @@ export const shipModels = {
   colorado: () => battleship(americanBattleships.colorado),
   wv44: americanBattleships.wv44,
   tn44: americanBattleships.tn44,
+  sodak: americanBattleships.southDakota,
   utah: americanBattleships.utah,
 
   brooklyn: americanCruisers.brooklyn,
@@ -101,6 +106,7 @@ export const shipModels = {
   ptboat: auxiliaries.torpedoBoat,
   lcvp: auxiliaries.landingCraft,
   lst: auxiliaries.landingShip,
+  lvt: auxiliaries.amphibiousTractor,
 
   vestal: auxiliaries.vestal,
   tender: auxiliaries.destroyerTender,
@@ -129,6 +135,10 @@ export const aircraftModels = {
   valN: aircraft(japaneseAircraft.val, { noBombs: true }),
   zero: aircraft(japaneseAircraft.zero),
   zeroB: aircraft(japaneseAircraft.zeroB),
+  zero52: aircraft(japaneseAircraft.zeroB, { load: 'tank' }),
+  zero52N: aircraft(japaneseAircraft.zeroB, { load: 'none' }),
+  jillT: aircraft(japaneseAircraft.jill, { load: 'torp' }),
+  jillN: aircraft(japaneseAircraft.jill),
   judy: aircraft(japaneseAircraft.judy),
   betty: aircraft(japaneseAircraft.betty),
 
@@ -147,4 +157,5 @@ export const aircraftModels = {
   pby: aircraft(americanAircraft.pby),
   b17: aircraft(americanAircraft.b17),
   b26: aircraft(americanAircraft.b26),
+  b29: aircraft(americanAircraft.b29),
 };

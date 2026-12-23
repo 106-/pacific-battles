@@ -350,3 +350,40 @@ export function landingShip() {
   flags(g, -49, h.deckHeight(-49));
   return g.build();
 }
+
+/** 水陸両用車（LVT）。水面に浮かんだ高さで作り、履帯の下端は -1.1 */
+export function amphibiousTractor() {
+  const g = new ModelBuilder();
+  const color = '#4f5d62';
+  g.extrude(points([3.9, -1.1], [3.9, 1.1], [-3.8, 1.1], [-3.8, -1.1]), -0.9, 1, color, { taper: 1.04 });
+  g.mirror((m) => {
+    // 履帯は前後が丸く持ち上がる
+    const profile = points([-3.4, -1.1], [3, -1.1], [4, -0.1], [3.5, 0.9], [-3.7, 0.9], [-4, 0]);
+    const inner = m * 1.1;
+    const outer = m * 1.65;
+    profile.forEach(([x, y], i) => {
+      const [nextX, nextY] = profile[(i + 1) % profile.length];
+      const face = [
+        [x, y, inner],
+        [nextX, nextY, inner],
+        [nextX, nextY, outer],
+        [x, y, outer],
+      ];
+      g.quad(...(m > 0 ? face.reverse() : face), i % 2 ? '#30383a' : '#3a4345');
+      const side = [
+        [0, 0, outer],
+        [x, y, outer],
+        [nextX, nextY, outer],
+      ];
+      if (m > 0) g.tri(...side, '#465257');
+      else g.tri(side[0], side[2], side[1], '#465257');
+    });
+    g.box(-0.6, 1, m * 1.05, 5.6, 0.55, 0.14, color);
+  });
+  g.box(2.6, 1, 0, 1.8, 0.7, 1.9, color, { taper: 0.8 });
+  g.box(3.3, 1.2, 0, 0.5, 0.3, 1.5, GLASS);
+  g.box(-0.8, 0.95, 0, 4.8, 0.1, 1.9, '#2d3231');
+  for (let i = 0; i < 8; i++) g.box(1 - (i >> 1) * 1.15, 1, i % 2 ? 0.5 : -0.5, 0.5, 0.75, 0.5, '#6b6a4a');
+  g.mirror((m) => g.tube([1.4, 1.6, m * 1.05], [2.9, 1.8, m * 1.05], 0.06, STEEL, 4));
+  return g.build();
+}

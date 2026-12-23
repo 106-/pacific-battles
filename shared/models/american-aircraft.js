@@ -328,6 +328,32 @@ export function b17(g) {
   });
 }
 
+/** B-29。無塗装の銀色で、細長い翼と丸い機首が目印 */
+export function b29(g) {
+  const SILVER = '#aeb6ba';
+  multiEngineBomber(g, {
+    upperColor: SILVER,
+    lowerColor: '#8d969b',
+    fuselage: points(
+      [-15, 0.35, 0.9],
+      [-11, 0.85, 0.5],
+      [-6, 1.35, 0.1],
+      [2, 1.45, 0],
+      [11, 1.45, 0],
+      [13.6, 1.15, 0],
+      [15, 0.55, 0],
+    ),
+    mainWing: [3.4, 0.1, 5.2, 2.2, 21.5, 1.5],
+    tailWing: [-12.4, 0.75, 3.4, 1.8, 6.6, 0.1],
+    engines: points([6.6, 0.1, 4.6], [6, 0.5, 10]),
+    fins: [[points([-15.4, -0.14], [-10.2, -0.14], [-7, 0.14], [-15.4, 0.14]), 1.1, 7.6]],
+    addExtras: (g) => {
+      fuselage(g, points([13.4, 1.2, 0.02], [14.6, 0.85, 0.02], [15.3, 0.4, 0.02]), GLASS);
+      insigniaWithBars(g, 2.6, 0.95, 13);
+    },
+  });
+}
+
 export function b26(g) {
   multiEngineBomber(g, {
     upperColor: OLIVE_DRAB,

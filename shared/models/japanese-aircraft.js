@@ -106,7 +106,7 @@ export function zero(g) {
   );
 }
 
-export function zeroB(g) {
+export function zeroB(g, o = {}) {
   const u = '#3f5138';
   const l = '#a9ad9c';
   fuselage(
@@ -129,11 +129,18 @@ export function zeroB(g) {
   g.box(-0.5, 0.5, 0, 2.9, 0.68, 0.74, GLASS, { taper: 0.7, taperWidth: 0.55 });
   hinomaru(g, 0.45, 0.2, 3.8, 0.78, [-2.3, 0.1, 0.45]);
   propeller(g, 3.95, 1.45);
-  fuselage(
-    g,
-    points([-1, 0.1, -0.85, 1], [-0.4, 0.19, -0.85, 1], [0.8, 0.19, -0.85, 1], [1.3, 0.03, -0.85, 1]),
-    '#4d5357',
-  );
+  if (o.load === 'tank')
+    fuselage(
+      g,
+      points([-0.7, 0.1, -0.78, 1], [-0.1, 0.28, -0.78, 1], [1.4, 0.28, -0.78, 1], [2, 0.06, -0.78, 1]),
+      '#6f7a62',
+    );
+  else if (o.load !== 'none')
+    fuselage(
+      g,
+      points([-1, 0.1, -0.85, 1], [-0.4, 0.19, -0.85, 1], [0.8, 0.19, -0.85, 1], [1.3, 0.03, -0.85, 1]),
+      '#4d5357',
+    );
 }
 
 export function betty(g) {
@@ -185,3 +192,39 @@ export function judy(g) {
     '#5f6568',
   );
 }
+
+/* 天山：九七式艦攻の後継。プロペラは4翅で、尾翼の縁が前へ傾く */
+export function jill(g, o = {}) {
+  const u = '#3f5138';
+  const l = '#a9ad9c';
+  fuselage(
+    g,
+    points(
+      [-5.3, 0.12, 0.25],
+      [-3.7, 0.4, 0.18],
+      [-1.2, 0.66, 0.05],
+      [1.8, 0.76, 0],
+      [3.2, 0.82, 0],
+      [4.4, 0.8, 0],
+      [5, 0.6, 0],
+    ),
+    u,
+    { lowerFrom: -0.25, lowerColor: l, cowlColor: '#1c1f22' },
+  );
+  wing(g, 1, -0.42, 2.9, 1.4, 7.45, 0.8, u, l);
+  wing(g, -4.3, 0.34, 1.5, 0.85, 2.7, 0.04, u, l);
+  g.extrude(points([-5, -0.07], [-3.7, -0.07], [-3.4, 0.07], [-5, 0.07]), 0.38, 2.3, u, { taper: 0.82 });
+  g.box(-0.3, 0.64, 0, 5.8, 0.72, 0.86, GLASS, { taper: 0.82, taperWidth: 0.6 });
+  for (let i = 0; i < 6; i++) g.box(-2.8 + i * 1.05, 0.68, 0, 0.08, 0.76, 0.9, u, { taperWidth: 0.6 });
+  hinomaru(g, 0.85, 0.34, 5.1, 0.84, [-2.7, 0.12, 0.58]);
+  g.mirror((m) => propellerBlade(g, 5.05, 1.7, m * 0.78));
+  g.mirror((m) => propellerBlade(g, 5.05, 1.7, m * 2.36));
+  g.cylinder(4.95, -0.12, 0, 0.24, 0.24, '#7a3b2b', { sides: 7 });
+  if (o.load !== 'torp') return;
+  fuselage(g, points([-2.5, 0.06, -1.1, 1], [-2, 0.23, -1.1, 1], [2, 0.24, -1.1, 1], [2.6, 0.14, -1.1, 1]), '#9aa0a0');
+  g.box(-2.3, -1.4, 0, 0.8, 0.6, 0.08, '#8a6b42');
+  g.box(-2.3, -1.14, 0, 0.8, 0.08, 1, '#8a6b42');
+}
+
+const propellerBlade = (g, x, radius, angle) =>
+  g.tube([x, 0, 0], [x, Math.sin(angle) * radius, Math.cos(angle) * radius], 0.1, '#7a3b2b', 3, 0.05);

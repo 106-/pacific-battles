@@ -6,7 +6,7 @@ import { uniforms } from '../world/uniforms.js';
 import { element, MODE, reduceMotion, state } from './state.js';
 
 const JAPANESE_SHIPS = /^(jp|aoba|myoko|mikuma|atago|yamato|nagato)/;
-const JAPANESE_AIRCRAFT = /kate|val|zero|betty|judy/;
+const JAPANESE_AIRCRAFT = /kate|val|zero|betty|judy|jill/;
 const RED = '#f0563e';
 const BLUE = '#9ad8f7';
 const CHART_SIZE = 120000;

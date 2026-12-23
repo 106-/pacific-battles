@@ -385,3 +385,93 @@ function rebuiltBattleship(o) {
 export const wv44 = () => rebuiltBattleship({ barrels: 2, barrelLength: 15.8, barrelRadius: 0.58 });
 
 export const tn44 = () => rebuiltBattleship({ barrels: 3, barrelLength: 14.6, barrelRadius: 0.44 });
+
+/* サウスダコタ級：煙突を塔の後ろにつけた、短く幅の広い新型戦艦 */
+export function southDakota() {
+  const g = new ModelBuilder();
+  const L = 203;
+  const B = 33;
+  const h = hull(g, {
+    length: L,
+    beam: B,
+    draft: 10.6,
+    freeboard: 6.6,
+    bowFreeboard: 10.6,
+    sternFreeboard: 6.4,
+    bowTaper: 0.44,
+    bowFullness: 1.9,
+    sternTaper: 0.24,
+    sternWidth: 0.34,
+    rake: 7,
+    color: NAVY_BLUE,
+    sections: 38,
+    deckColor: '#46525b',
+    portholes: [4.8],
+  });
+  const dk = h.deckHeight;
+  const y = dk(0);
+  const paint = { color: NAVY_BLUE };
+  for (const [x, barbette] of points([56, 1.6], [37, 6.4], [-45, 1.8]))
+    turret(g, x, dk(x) + barbette, x > 0 ? 1 : -1, 3, {
+      length: 15.4,
+      width: 12.6,
+      height: 3.6,
+      barrelLength: 15.6,
+      barrelRadius: 0.56,
+      barrelSpacing: 3.1,
+      barbette,
+      color: NAVY_BLUE,
+      topColor: DARK_NAVY_BLUE,
+    });
+  house(g, -31, 27, B * 0.56, y, 3.2, paint);
+  house(g, -27, 25, B * 0.42, y + 3.2, 3, paint);
+  house(g, -22, 23, B * 0.3, y + 6.2, 2.8, paint);
+  // 前部の塔
+  let top = y + 9;
+  for (const [length, width, height] of points([16, 11.4, 3], [14, 10, 3], [11, 8.8, 3], [8.6, 7.4, 3], [7, 6.2, 3]))
+    top = house(g, 15 - length / 2, 15 + length / 2, width, top, height, {
+      isRounded: true,
+      hasWindows: true,
+      hasLip: true,
+      ...paint,
+    });
+  g.cylinder(15, top, 0, 3, 3.4, NAVY_BLUE, { sides: 12 });
+  g.box(15, top + 3.4, 0, 2.2, 1.9, 8.6, HAZE_GREY);
+  g.tube([14, top + 5, 0], [14, top + 17, 0], 0.32, PALE_GREY, 5);
+  g.box(14.6, top + 11, 0, 0.4, 4.4, 5.4, HAZE_GREY);
+  // 塔に接した煙突と後部の指揮所
+  funnel(g, 0, y + 9, 4, 14, { stretch: 1.45, color: NAVY_BLUE, capColor: '#171c20' });
+  g.cylinder(-16, y + 9, 0, 3.6, 8.4, NAVY_BLUE, { sides: 12, topRadius: 2.8 });
+  g.cylinder(-16, y + 17.4, 0, 3, 2.8, NAVY_BLUE, { sides: 12 });
+  g.box(-16, y + 20.2, 0, 2, 1.7, 7.6, HAZE_GREY);
+  g.tube([-10, y + 9, 0], [-10.6, y + 34, 0], 0.36, PALE_GREY, 5, 0.14);
+  g.box(-10.4, y + 29, 0, 0.4, 3.2, 4.6, HAZE_GREY);
+  g.mirror((m) => {
+    points([19, 3.4, 13.4], [8, 6.4, 11.4], [-4, 3.4, 13.6], [-15, 6.4, 11.4]).forEach(([x, up, z]) =>
+      turret(g, x, y + up, 1, 2, {
+        length: 5,
+        width: 4.8,
+        height: 2.8,
+        barrelLength: 5,
+        barrelRadius: 0.13,
+        barbette: up,
+        isSmall: true,
+        color: NAVY_BLUE,
+        train: m * 1.35,
+        z: m * z,
+      }),
+    );
+    for (const x of [72, 26, -26, -60, -72, -84]) {
+      const z = m * Math.min(h.halfBeam(x) * 0.78, 13);
+      g.cylinder(x, dk(x), z, 2.2, 1.2, NAVY_BLUE, { sides: 9 });
+      for (const e of [-0.6, -0.2, 0.2, 0.6])
+        g.tube([x + e, dk(x) + 1.5, z], [x + e + 0.2, dk(x) + 3.4, z + m * 2.8], 0.11, STEEL, 5);
+    }
+  });
+  g.mirror((m) => catapult(g, -L * 0.44, dk(-L * 0.44), m * 7, Math.PI - m * 0.12, m > 0 ? 1 : 0));
+  crane(g, -L * 0.485, dk(-L * 0.485), 0, 10, 1.2, 9);
+  g.line([14, top + 15, 0], [-10.6, y + 33, 0]);
+  g.line([14, top + 12, 0], [L * 0.45, dk(L * 0.45) + 1.5, 0]);
+  flags(g, -L * 0.492, dk(-L * 0.492));
+  return g.build();
+}

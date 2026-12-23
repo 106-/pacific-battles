@@ -98,6 +98,17 @@ h1 span {
   left: auto;
   right: 28px;
 }
+/* 名前を丸の下に置く。右に別の海戦があるとき */
+.pin.d span,
+.pin.d b {
+  left: -14px;
+}
+.pin.d span {
+  top: 22px;
+}
+.pin.d b {
+  top: 40px;
+}
 .pin:hover b,
 .pin:focus-visible b {
   text-decoration: underline;
@@ -188,6 +199,10 @@ footer p {
   }
   .pin.l b {
     right: 16px;
+  }
+  .pin.d b {
+    left: -14px;
+    top: 14px;
   }
   .pin:nth-child(1) b {
     left: auto;
