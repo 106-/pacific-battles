@@ -1,0 +1,19 @@
+/* レイテ沖の海面 */
+import { createCampaignSea } from '../../../shared/world/sea.js';
+import { uniforms } from '../../../shared/world/uniforms.js';
+
+/** sL: 海岸までの距離, wz: 地形の大きさと距離の倍率 */
+export const createLeyteSea = () =>
+  createCampaignSea({
+    uniforms: { sL: uniforms.coastShore, wz: uniforms.coastScale },
+    header: 'uniform sampler2D sL;uniform vec2 wz;\n',
+    color: /* glsl */ `
+      vec2 c = vec2(mp.x / wz.x + .5, .5 + mp.y / wz.x);
+      float sd = -900.;
+      if (all(greaterThan(c, vec2(.004))) && all(lessThan(c, vec2(.996)))) sd = (texture2D(sL, c).r * 255. - 127.5) * wz.y;
+      float n1 = fbm(mp * .011);
+      float k = smoothstep(-210., 4., sd + (n1 - .5) * 130.);
+      wc = mix(deep * 1.25 + vec3(0., .012, .012) * uF, vec3(.085, .30, .27) * uF, k * k) * (.75 + .5 * n0);
+      wc = mix(wc, vec3(.16, .20, .13) * uF, smoothstep(-70., 0., sd) * smoothstep(.5, .66, fbm(mp * .03)) * .6);
+      foam = smoothstep(-9., -1., sd + vn(mp * .25 + uW * .3) * 5.) * .35 * step(sd, 3.);`,
+  });
