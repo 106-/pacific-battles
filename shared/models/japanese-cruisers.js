@@ -222,6 +222,87 @@ export function nagara() {
   return g.build();
 }
 
+/* 軽巡 阿賀野型：1本煙突、連装砲3基、後部に水偵の甲板 */
+export function agano() {
+  const g = new ModelBuilder();
+  const L = 174.5;
+  const B = 15.2;
+  const col = '#525d64';
+  const h = hull(g, {
+    length: L,
+    beam: B,
+    draft: 5.6,
+    freeboard: 5.4,
+    bowFreeboard: 8.6,
+    sternFreeboard: 4.6,
+    steps: [-L * 0.1, 1.6],
+    bowTaper: 0.5,
+    bowFullness: 1.75,
+    sternTaper: 0.24,
+    sternWidth: 0.24,
+    rake: 9,
+    color: col,
+    deckColor: '#6b5446',
+    sections: 32,
+    portholes: [2.2],
+  });
+  const dk = h.deckHeight;
+  const y = dk(0);
+  for (const [x, lift, direction] of points([58, 0, 1], [47, 1, 1], [-50, 0, -1]))
+    turret(g, x, dk(x) + (lift ? 3.2 : 0.7), direction, 2, {
+      length: 7,
+      width: 6,
+      height: 2.2,
+      barrelLength: 7.6,
+      barrelRadius: 0.21,
+      barbette: lift ? 3.2 : 0.7,
+      isSmall: true,
+      color: col,
+      topColor: '#47525a',
+    });
+  const bridge = 31;
+  let top = y;
+  for (const [l, w, height] of points(
+    [15, 9, 2.6],
+    [13, 8.4, 2.5],
+    [11, 7.8, 2.4],
+    [9.4, 7.4, 2.3],
+    [7.4, 6, 2.1],
+    [5, 4.6, 1.9],
+  ))
+    top = house(g, bridge - l * 0.52, bridge + l * 0.48, w, top, height, {
+      isRounded: true,
+      hasWindows: true,
+      hasLip: true,
+      color: col,
+    });
+  g.box(bridge, top, 0, 1.1, 1.5, 5.6, LIGHT_GREY);
+  g.cylinder(bridge - 1.4, top, 0, 1.2, 2.4, LIGHT_GREY, { sides: 9 });
+  tripodMast(g, bridge - 9, y + 4, 20, 1, { top: 0, color: col });
+  g.tube([bridge - 9, y + 23, 0], [bridge - 9, y + 31, 0], 0.18, LIGHT_GREY);
+  g.tube([bridge - 9, y + 26, -4], [bridge - 9, y + 26, 4], 0.12, LIGHT_GREY, 3);
+  house(g, -20, 23, 7.4, y, 2.6, { color: col });
+  funnel(g, 9, y + 2.6, 2.7, 12.4, { stretch: 2, rake: -2.8, color: col });
+  // 煙突の後ろの魚雷発射管と、水偵を載せる甲板
+  for (const x of [-7, -17])
+    for (let i = 0; i < 4; i++) g.tube([x - 4, y + 3.4, i - 1.5], [x + 4, y + 3.4, i - 1.5], 0.36, STEEL, 6);
+  g.box(-26, y + 3.4, 0, 17, 0.35, 11, '#565c58');
+  g.mirror((m) => {
+    for (const x of [-33, -19]) g.tube([x, y, m * 4.6], [x, y + 3.5, m * 4.6], 0.24, STEEL);
+    for (const x of [17, 1]) gun(g, x, y + 2.6, m * 5, m * 1.3, 1);
+    boat(g, 22, y + 0.6, m * 5.6, 8, 2.2, col);
+    boat(g, -3, y + 0.6, m * 5.6, 8, 2.2, col);
+  });
+  catapult(g, -39, dk(-39) + 1, 0, Math.PI, 0);
+  attachRotated(g, kingfisher2, -25, y + 5.9, -2.2, 0.35, 0.9);
+  tripodMast(g, -32, y, 16, -1, { top: 0, color: col });
+  g.line([bridge - 9, y + 30, 0], [-32, y + 16, 0]);
+  g.line([-32, y + 16, 0], [-L * 0.46, dk(-L * 0.46) + 2, 0]);
+  g.line([bridge - 9, y + 28, 0], [L * 0.46, dk(L * 0.46) + 1.5, 0]);
+  flags(g, -L * 0.485, dk(-L * 0.485), 'jp');
+  return g.build();
+}
+
 export const mikumaClass = (asBuilder) =>
   japaneseCruiser({
     length: 200.6,

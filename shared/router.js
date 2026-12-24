@@ -3,7 +3,7 @@
    作品の切り替えはページの再読み込みで行い、3D・音・再生状態の後片付けはブラウザに任せる。
    一覧が一瞬見えるのを防ぐため、描画の前に走る普通の script にしている */
 (() => {
-  const BATTLES = ['pearl-harbor', 'coral-sea', 'midway', 'guadalcanal', 'mariana', 'leyte-gulf'];
+  const BATTLES = ['pearl-harbor', 'coral-sea', 'midway', 'guadalcanal', 'mariana', 'leyte-gulf', 'bonomisaki'];
 
   const battleInUrl = () => {
     const id = location.hash.replace(/^#\/?|\/$/g, '');

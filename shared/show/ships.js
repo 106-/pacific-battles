@@ -41,6 +41,7 @@ export const poses = (...keyframes) => keyframes;
  *   calm … 静かな水面で、ほとんど揺れない
  *   turn: 0 … 旋回しても傾けない
  *   lift … 喫水の調整
+ *   isAstern … 艦尾を前にして進む
  *   visibleDuring … 見せる時刻 [始, 終]
  *   wakeStrength(時刻) … 航跡の濃さ
  *   onUpdate(時刻) … 毎フレームの処理
@@ -91,8 +92,17 @@ export function addWake(ship, length, beam, stretch) {
 
 /** 航跡を引いて走る艦にする。曲がった航路の跡が t0〜t1 の間残る */
 export function addWakeAndTrail(ship, length, beam, t0, t1, width = beam * 0.62) {
-  addWakeTrail(ship.stage, (time) => poseAt(ship, time), t0, t1, width, length);
-  return addWake(ship, length, beam, 1.25);
+  const course = (time) => {
+    const { position, yaw } = poseAt(ship, time);
+    return { position, yaw: ship.isAstern ? yaw + Math.PI : yaw };
+  };
+  addWakeTrail(ship.stage, course, t0, t1, width, length);
+  addWake(ship, length, beam, 1.25);
+  if (ship.isAstern) {
+    ship.wake.rotation.y = Math.PI;
+    ship.wake.position.x = -length / 2;
+  }
+  return ship;
 }
 
 /** 航路の途中で止まる進みかた。from までは等速（speed 倍）、そこから減速して distance だけ進む */
@@ -115,7 +125,8 @@ export function poseAt(ship, time) {
   const linear = clamp((time - start) / (end - start));
   const progress = ship.pace ? clamp(ship.pace(linear)) : linear;
   const tangent = ship.curve.getTangentAt(clamp(progress, 0.001, 0.999));
-  return { position: ship.curve.getPointAt(progress), yaw: Math.atan2(-tangent.z, tangent.x) };
+  const yaw = Math.atan2(-tangent.z, tangent.x) + (ship.isAstern ? Math.PI : 0);
+  return { position: ship.curve.getPointAt(progress), yaw };
 }
 
 /** 航路 course のうち、point にもっとも近づくところ（0〜1）。衝突の時刻に艦を合わせるのに使う */

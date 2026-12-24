@@ -63,6 +63,10 @@ export function destroyer(o = {}, part) {
       house(g, L * 0.255, L * 0.32, 4.6, dk(L * 0.29), 2.3);
     }
   }
+  if (o.hasSuperfiringBow) {
+    G5(L * 0.285, dk(L * 0.285) + 2.4, 1);
+    house(g, L * 0.255, L * 0.315, 4.8, dk(L * 0.285), 2.3);
+  }
   if (part === 'bow') return g.build();
   let q = house(g, L * 0.17, L * 0.245, 6.4, f, 2.5, { isRounded: true });
   q = house(g, L * 0.175, L * 0.24, 6.8, q, 2.3, { isRounded: true, hasWindows: true, hasLip: true });
@@ -112,6 +116,17 @@ export function destroyer(o = {}, part) {
   flags(g, -L * 0.485, dk(-L * 0.485), jp ? 'jp' : 'us');
   return o.asBuilder ? g : g.build();
 }
+
+/** 防空駆逐艦の秋月型。連装高角砲を前後に2基ずつ積む */
+export const akizuki = () =>
+  destroyer({
+    isJapanese: true,
+    hasOneFunnel: true,
+    hasSuperfiringBow: true,
+    length: 134.2,
+    beam: 11.6,
+    color: '#67727a',
+  });
 
 export function fourStackDestroyer() {
   const g = new ModelBuilder();

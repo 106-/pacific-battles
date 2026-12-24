@@ -5,7 +5,7 @@ import * as americanCarriers from './american-carriers.js';
 import * as americanCruisers from './american-cruisers.js';
 import * as auxiliaries from './auxiliaries.js';
 import { NAVY_BLUE, SEA_BLUE } from './colors.js';
-import { destroyer, fourStackDestroyer, simsHalves } from './destroyers.js';
+import { akizuki, destroyer, fourStackDestroyer, simsHalves } from './destroyers.js';
 import { ModelBuilder } from './geometry.js';
 import * as japaneseAircraft from './japanese-aircraft.js';
 import * as japaneseBattleships from './japanese-battleships.js';
@@ -56,6 +56,7 @@ export const shipModels = {
   tone: japaneseCruisers.tone,
   mogami: japaneseCruisers.mogami,
   nagara: japaneseCruisers.nagara,
+  agano: japaneseCruisers.agano,
   mikuma: () => japaneseCruisers.mikumaClass(),
   mogB: japaneseCruisers.mogamiWithoutBow,
   mayaA: () => maya()[0],
@@ -97,6 +98,7 @@ export const shipModels = {
   shawAft: () => destroyer({}, 'aft'),
   shawBow: () => destroyer({}, 'bow'),
   jpdd: () => destroyer({ isJapanese: true, length: 118, beam: 10.8, color: '#67727a' }),
+  akizuki,
   fletcher: () => destroyer({ hasFlushDeck: true, length: 114.7, beam: 12, color: NAVY_BLUE }),
   de: () =>
     destroyer({ hasFlushDeck: true, hasOneFunnel: true, isEscort: true, length: 93.3, beam: 11.2, color: NAVY_BLUE }),
@@ -150,6 +152,7 @@ export const aircraftModels = {
   tbdN: aircraft(americanAircraft.tbd),
   f4f: aircraft(americanAircraft.f4f),
   f6f: aircraft(americanAircraft.f6f),
+  f4u: aircraft(americanAircraft.f4u),
   sb2c: aircraft(americanAircraft.sb2c, { load: 1 }),
   sb2cN: aircraft(americanAircraft.sb2c),
   tbf: aircraft(americanAircraft.tbf, { load: 1 }),

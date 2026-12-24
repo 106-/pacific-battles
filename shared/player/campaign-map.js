@@ -1,15 +1,21 @@
-/* 右上の位置図（珊瑚海・ミッドウェー・レイテ沖）。上は海域の海図、下は戦場の略図 */
+/* 右上の位置図（真珠湾のほかの作品で共用）。上は海域の海図、下は戦場の略図。どちらにもカメラの視野を重ねる */
 import { flights, planePose } from '../show/aircraft.js';
 import { fleetPosition, updateFleet } from '../show/fleets.js';
 import { interpolatePoses, shipById, ships } from '../show/ships.js';
 import { uniforms } from '../world/uniforms.js';
+import { drawEye, drawViewCone } from './camera-view.js';
+import { camera } from './renderer.js';
 import { element, MODE, reduceMotion, state } from './state.js';
 
-const JAPANESE_SHIPS = /^(jp|aoba|myoko|mikuma|atago|yamato|nagato)/;
+const JAPANESE_SHIPS = /^(jp|agano|akizuki|aoba|myoko|mikuma|atago|yamato|nagato)/;
 const JAPANESE_AIRCRAFT = /kate|val|zero|betty|judy|jill/;
 const RED = '#f0563e';
 const BLUE = '#9ad8f7';
 const CHART_SIZE = 120000;
+
+/** 視野の扇形の長さ。カメラが図の外にいても、扇形が図の中ほどに届く */
+const coneLength = ({ width, height }, [x, y]) =>
+  Math.max(width / 2, Math.hypot(x - width / 2, y - height / 2) + width / 4);
 
 const isJapanese = ({ side, model }) => side === 'jp' || (!side && JAPANESE_SHIPS.test(model));
 
@@ -35,7 +41,15 @@ export function createCampaignMap(options) {
     const { west, north, width, height } = charts[name];
     const toCanvas = (p) => [((p.x - west) / width) * chartCanvas.width, ((p.z + north) / height) * chartCanvas.height];
     const hour = uniforms.hour.value;
+    // 海図の場面ではカメラの実際の位置から、戦場の場面ではその場所から向きだけを示す
+    const isOnChart = state.stage.surface === 'chart';
+    const eye = isOnChart && toCanvas(camera.position);
+    // 海図を映していないあいだも、部隊をいまの時刻の場所まで進めておく
+    if (!isOnChart) for (const ship of ships) if (ship.fleet) updateFleet(ship);
+    const place = !isOnChart && locations[state.shotStage] && toCanvas(locations[state.shotStage]());
     chart.drawImage(backgrounds[name], 0, 0);
+    if (eye) drawViewCone(chart, eye, coneLength(chartCanvas, eye));
+    if (place) drawViewCone(chart, place, 80);
     chart.lineWidth = 3.4;
     chart.lineJoin = 'round';
     for (const fleet of fleets) {
@@ -60,13 +74,13 @@ export function createCampaignMap(options) {
         chart.fill();
       }
     }
-    if (locations[state.shotStage]) {
-      for (const ship of ships) if (ship.fleet && !ship.position) updateFleet(ship);
+    if (eye) drawEye(chart, eye, 6);
+    if (place) {
       const pulse = Math.sin(performance.now() * 0.004) * (reduceMotion ? 0 : 4);
       chart.strokeStyle = '#fff6df';
       chart.lineWidth = 4;
       chart.beginPath();
-      chart.arc(...toCanvas(locations[state.shotStage]()), 20 + pulse, 0, 7);
+      chart.arc(...place, 20 + pulse, 0, 7);
       chart.stroke();
     }
   }
@@ -90,6 +104,8 @@ export function createCampaignMap(options) {
           if (shoreDistance((x - width / 2) / scale + center.x, -((y - height / 2) / scale + center.z)) > 0)
             tactical.fillRect(x, y, 8, 8);
     }
+    const eye = toCanvas(camera.position);
+    drawViewCone(tactical, eye, coneLength(tacticalCanvas, eye));
     tactical.strokeStyle = 'rgba(246,241,228,.28)';
     tactical.lineWidth = 2;
     for (const radius of [1000, 2000]) {
@@ -110,6 +126,7 @@ export function createCampaignMap(options) {
         tactical.fillRect(x - 2.5, y - 2.5, 5, 5);
       }
     }
+    drawEye(tactical, eye, 6);
   }
 
   function drawHull(center, halfLength, ship) {

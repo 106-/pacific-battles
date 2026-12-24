@@ -1,4 +1,5 @@
 /* 右上の位置図。湾の略図に、艦、機体、カメラの視野を重ねる */
+import { drawEye, drawViewCone } from '../../shared/player/camera-view.js';
 import { MODE, element, state } from '../../shared/player/state.js';
 import { camera } from '../../shared/player/renderer.js';
 import { flights, planePose } from '../../shared/show/aircraft.js';
@@ -45,16 +46,6 @@ export function createMap({ images }) {
     context.fill();
   };
 
-  function drawView(eye) {
-    const target = toCanvas(state.lookAt);
-    const angle = Math.atan2(target[1] - eye[1], target[0] - eye[0]);
-    context.fillStyle = 'rgba(255,250,235,.26)';
-    context.beginPath();
-    context.moveTo(...eye);
-    context.arc(...eye, size * 0.5, angle - 0.36, angle + 0.36);
-    context.fill();
-  }
-
   function drawShip(ship) {
     const halfLength = ((ship.length * 0.024 * size) / 240) * 1.3;
     context.save();
@@ -71,14 +62,13 @@ export function createMap({ images }) {
     if (!isShown) return;
     const eye = toCanvas(camera.position);
     context.drawImage(background, 0, 0);
-    drawView(eye);
+    drawViewCone(context, eye, size * 0.5);
     for (const ship of ships) if (ship.stage === stages.harbor) drawShip(ship);
     context.fillStyle = '#e23a24';
     for (const flight of flights) {
       if (flight.stage !== stages.harbor || state.time < flight.t0 || state.time > flight.t1) continue;
       drawDot(toCanvas(planePose(flight, state.time).position), flight.formation.length > 1 ? 2.6 : 1.8);
     }
-    context.fillStyle = '#fff8e6';
-    drawDot(eye, 3);
+    drawEye(context, eye, 3 * unit);
   };
 }

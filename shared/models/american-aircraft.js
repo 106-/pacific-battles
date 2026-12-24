@@ -183,6 +183,53 @@ export function f6f(g, o = {}) {
   propeller(g, 4.4, 2);
 }
 
+/** 逆ガル翼の戦闘機 F4U コルセア */
+export function f4u(g) {
+  fuselage(
+    g,
+    points(
+      [-4.9, 0.14, 0.2],
+      [-3.2, 0.46, 0.14],
+      [-1, 0.72, 0],
+      [1.4, 0.82, 0],
+      [3.4, 0.84, 0],
+      [4.6, 0.82, 0],
+      [5.1, 0.6, 0],
+    ),
+    AIRCRAFT_NAVY,
+    { cowlColor: '#26374a' },
+  );
+  // 根元は下がり、途中の折れ目から先が上がる翼。[横, 高さ, 前縁, 後縁]
+  const sections = points(
+    [0, -0.25, 2.1, -0.7],
+    [1.75, -1, 2, -0.7],
+    [5.1, -0.35, 1.5, -0.45],
+    [6.24, -0.1, 0.8, -0.1],
+  );
+  g.mirror((m) => {
+    for (let i = 0; i < sections.length - 1; i++) {
+      const [inner, outer] = [sections[i], sections[i + 1]].map(([z, y, front, back]) => [
+        [front, y + 0.1, z * m],
+        [back, y + 0.1, z * m],
+        [back, y - 0.1, z * m],
+        [front, y - 0.1, z * m],
+      ]);
+      const face = (a, b, c, d) => (m > 0 ? g.quad(a, b, c, d, AIRCRAFT_NAVY) : g.quad(d, c, b, a, AIRCRAFT_NAVY));
+      face(inner[1], outer[1], outer[0], inner[0]);
+      face(inner[3], outer[3], outer[2], inner[2]);
+      face(inner[0], outer[0], outer[3], inner[3]);
+      face(inner[2], outer[2], outer[1], inner[1]);
+    }
+  });
+  wing(g, -4, 0.3, 1.5, 1, 2.5, 0.03, AIRCRAFT_NAVY, AIRCRAFT_NAVY);
+  g.extrude(points([-4.9, -0.06], [-3.5, -0.06], [-2.9, 0.06], [-4.9, 0.06]), 0.35, 1.95, AIRCRAFT_NAVY, {
+    taper: 0.75,
+  });
+  g.box(-0.9, 0.7, 0, 2, 0.72, 0.84, GLASS, { taper: 0.68, taperWidth: 0.6 });
+  insigniaWithBars(g, 0.5, -0.12, 4.4);
+  propeller(g, 5.2, 2);
+}
+
 export function sb2c(g, o = {}) {
   fuselage(
     g,

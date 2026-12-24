@@ -210,6 +210,10 @@ footer p {
     right: -14px;
     top: 16px;
   }
+  .pin:nth-child(7) b {
+    left: -14px;
+    top: -24px;
+  }
   ul {
     grid-template-columns: minmax(0, 1fr);
   }

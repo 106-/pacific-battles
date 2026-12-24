@@ -189,6 +189,25 @@ const MOODS = {
     waves: 0,
     sunDisc: 0,
   },
+  deepSea: {
+    sun: [0.25, 0.94, 0.22],
+    sunColor: '#a5d2dc',
+    sunIntensity: 4.2,
+    skyLight: 2.6,
+    fog: '#0a2a38',
+    skyMiddle: '#1d5468',
+    skyZenith: '#0b2c3c',
+    sunGlow: '#000000',
+    cloudColor: '#0b2c3c',
+    cloudShape: [0.5, 0.8, 0],
+    deepWater: [0.004, 0.02, 0.03],
+    smokeAmbient: [0.05, 0.1, 0.12],
+    smokeSunlight: [0.08, 0.16, 0.19],
+    foam: 0.4,
+    waves: 0,
+    sunDisc: 0,
+    rigging: 0,
+  },
 };
 
 let moods = {};
