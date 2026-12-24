@@ -19,6 +19,7 @@ import {
   adaptQuality,
   camera,
   draw,
+  FIRE_COLOR,
   fireLight,
   initRenderer,
   renderer,
@@ -155,14 +156,16 @@ function updateFireLight(time) {
     fireLight.position.copy(blast.position).setY(blast.position.y + 45);
   }
   fireLight.intensity = Math.min(strongest, max) * power;
+  fireLight.color.set(FIRE_COLOR);
 
   const clock = uniforms.clock.value;
-  for (const { stage, t0, t1, positionAt, intensity } of fireGlows) {
+  for (const { stage, t0, t1, positionAt, intensity, color = FIRE_COLOR } of fireGlows) {
     if (stage !== state.stageGroup || time < t0 || time > t1) continue;
     const flicker = 1 + Math.sin(clock * 9) * 0.16 + Math.sin(clock * 23) * 0.09;
     const light = intensity * flicker * clamp((time - t0) * 2) * clamp((t1 - time) * 1.5);
     if (light <= fireLight.intensity) continue;
     fireLight.intensity = light;
+    fireLight.color.set(color);
     fireLight.position.copy(positionAt(time));
   }
 }

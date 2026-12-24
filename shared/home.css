@@ -200,7 +200,8 @@ footer p {
   .pin.l b {
     right: 16px;
   }
-  .pin.d b {
+  .pin.d b,
+  .pin:nth-child(2) b {
     left: -14px;
     top: 14px;
   }

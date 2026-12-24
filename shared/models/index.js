@@ -78,12 +78,14 @@ export const shipModels = {
   wv44: americanBattleships.wv44,
   tn44: americanBattleships.tn44,
   sodak: americanBattleships.southDakota,
+  washington: americanBattleships.northCarolina,
   utah: americanBattleships.utah,
 
   brooklyn: americanCruisers.brooklyn,
   neworleans: americanCruisers.newOrleans,
   usca: americanCruisers.newOrleans,
   omaha: americanCruisers.omaha,
+  atlanta: americanCruisers.atlanta,
   australia: americanCruisers.australia,
 
   destroyer: () => destroyer(),

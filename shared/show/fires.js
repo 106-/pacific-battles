@@ -5,7 +5,7 @@ import { positionOn } from './ships.js';
 
 const FOREVER = 9000;
 
-/** 火災の照り返し。{stage, t0, t1, positionAt(時刻), intensity} */
+/** 火災の照り返し。{stage, t0, t1, positionAt(時刻), intensity, color}。color は探照灯など炎でない光に使う */
 export const fireGlows = [];
 
 /**

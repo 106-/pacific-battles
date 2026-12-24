@@ -5,8 +5,9 @@ import { canvas, reduceMotion, smallScreen } from './state.js';
 export const camera = new THREE.PerspectiveCamera(40, 1, 2, 260000);
 export const sunLight = new THREE.DirectionalLight('#ffe9c9', 3.5);
 export const skyLight = new THREE.HemisphereLight('#c7dcea', '#6a6a58', 0.75);
+export const FIRE_COLOR = '#ff8a3a';
 /** 爆発や火災の照り返し */
-export const fireLight = new THREE.PointLight('#ff8a3a', 0, 2600, 1.2);
+export const fireLight = new THREE.PointLight(FIRE_COLOR, 0, 2600, 1.2);
 
 const MIN_PIXEL_RATIO = 0.62;
 let maxPixelRatio = smallScreen ? 1 : 1.35;

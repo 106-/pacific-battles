@@ -624,6 +624,9 @@ input:focus-visible {
 [data-battle='leyte-gulf'] #intro h1 {
   font-size: clamp(42px, 9vw, 100px);
 }
+[data-battle='guadalcanal'] #intro h1 {
+  font-size: clamp(28px, 9.5vw, 100px);
+}
 @media (max-width: 760px) {
   .lg {
     display: none;

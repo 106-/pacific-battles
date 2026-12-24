@@ -5,12 +5,15 @@ import {
   CANVAS,
   DARK_GREY,
   DARK_NAVY_BLUE,
+  DARK_SEA_BLUE,
+  DECK_BLUE,
   GLASS,
   GREY,
   HAZE_GREY,
   LIGHT_GREY,
   NAVY_BLUE,
   PALE_GREY,
+  SEA_BLUE,
   STEEL,
   TEAK,
   WATERLINE_BLACK,
@@ -472,6 +475,92 @@ export function southDakota() {
   crane(g, -L * 0.485, dk(-L * 0.485), 0, 10, 1.2, 9);
   g.line([14, top + 15, 0], [-10.6, y + 33, 0]);
   g.line([14, top + 12, 0], [L * 0.45, dk(L * 0.45) + 1.5, 0]);
+  flags(g, -L * 0.492, dk(-L * 0.492));
+  return g.build();
+}
+
+/* ノースカロライナ級：細長い船体に、円錐形の高い塔と2本の煙突 */
+export function northCarolina() {
+  const g = new ModelBuilder();
+  const L = 222;
+  const B = 33;
+  const h = hull(g, {
+    length: L,
+    beam: B,
+    draft: 10,
+    freeboard: 6.6,
+    bowFreeboard: 11,
+    sternFreeboard: 6.2,
+    bowTaper: 0.48,
+    bowFullness: 1.8,
+    sternTaper: 0.26,
+    sternWidth: 0.34,
+    rake: 8,
+    color: SEA_BLUE,
+    sections: 40,
+    deckColor: DECK_BLUE,
+    portholes: [4.8],
+  });
+  const dk = h.deckHeight;
+  const y = dk(0);
+  const paint = { color: SEA_BLUE };
+  for (const [x, barbette] of points([66, 1.6], [46, 6.4], [-56, 1.8]))
+    turret(g, x, dk(x) + barbette, x > 0 ? 1 : -1, 3, {
+      length: 15.4,
+      width: 12.6,
+      height: 3.6,
+      barrelLength: 15.6,
+      barrelRadius: 0.56,
+      barrelSpacing: 3.1,
+      barbette,
+      color: SEA_BLUE,
+      topColor: DARK_SEA_BLUE,
+    });
+  house(g, -40, 35, B * 0.56, y, 3.2, paint);
+  house(g, -36, 32, B * 0.4, y + 3.2, 3, paint);
+  house(g, 14, 30, B * 0.3, y + 6.2, 2.8, paint);
+  // 円錐形の塔
+  let top = y + 9;
+  for (const [length, width, height] of points([13, 11, 2.8], [11.6, 9.6, 2.8]))
+    top = house(g, 24 - length / 2, 24 + length / 2, width, top, height, {
+      isRounded: true,
+      hasWindows: true,
+      hasLip: true,
+      ...paint,
+    });
+  g.cylinder(22, top, 0, 4, 13, SEA_BLUE, { sides: 14, topRadius: 2.7 });
+  for (const up of [4, 8.4]) g.cylinder(22, top + up, 0, 4.7, 0.5, PALE_GREY, { sides: 14 });
+  g.cylinder(22, top + 13, 0, 3.4, 2.6, SEA_BLUE, { sides: 12 });
+  g.box(22, top + 15.6, 0, 2.2, 1.9, 8.6, HAZE_GREY);
+  g.tube([21, top + 17, 0], [21, top + 28, 0], 0.3, PALE_GREY, 5);
+  g.box(21.6, top + 22, 0, 0.4, 3.6, 4.4, HAZE_GREY);
+  // 2本の煙突と後部の指揮所
+  for (const x of [8, -10]) funnel(g, x, y + 6, 3.1, 14.5, { stretch: 1.5, ...paint, capColor: '#171c20' });
+  g.cylinder(-27, y + 6.2, 0, 3.4, 9, SEA_BLUE, { sides: 12, topRadius: 2.7 });
+  g.cylinder(-27, y + 15.2, 0, 3, 2.7, SEA_BLUE, { sides: 12 });
+  g.box(-27, y + 17.9, 0, 2, 1.7, 7.6, HAZE_GREY);
+  g.tube([-21, y + 6, 0], [-21.6, y + 32, 0], 0.36, PALE_GREY, 5, 0.14);
+  g.mirror((m) => {
+    points([27, 3.4, 13.4], [16, 6.4, 11.2], [4, 3.4, 13.6], [-8, 6.4, 11.2], [-20, 3.4, 13.4]).forEach(([x, up, z]) =>
+      turret(g, x, y + up, 1, 2, {
+        length: 5,
+        width: 4.8,
+        height: 2.8,
+        barrelLength: 5,
+        barrelRadius: 0.13,
+        barbette: up,
+        isSmall: true,
+        color: SEA_BLUE,
+        train: m * 1.35,
+        z: m * z,
+      }),
+    );
+    for (let i = 0; i < 2; i++) boat(g, -32 - i * 0.5, y + 3.4 + i * 1.6, m * 8, 9, 2.6);
+  });
+  g.mirror((m) => catapult(g, -L * 0.44, dk(-L * 0.44), m * 7, Math.PI - m * 0.12, m > 0 ? 1 : 0));
+  crane(g, -L * 0.485, dk(-L * 0.485), 0, 10, 1.2, 9);
+  g.line([21, top + 27, 0], [-21.6, y + 31, 0]);
+  g.line([21, top + 24, 0], [L * 0.45, dk(L * 0.45) + 1.5, 0]);
   flags(g, -L * 0.492, dk(-L * 0.492));
   return g.build();
 }

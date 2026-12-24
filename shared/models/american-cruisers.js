@@ -1,5 +1,5 @@
 /* 米国と豪州の巡洋艦 */
-import { GREY, LIGHT_GREY, STEEL, TEAK, WHITE } from './colors.js';
+import { DARK_SEA_BLUE, DECK_BLUE, GREY, LIGHT_GREY, SEA_BLUE, STEEL, TEAK, WHITE } from './colors.js';
 import { ModelBuilder, points } from './geometry.js';
 import { boat, catapult, crane, flags, funnel, gun, house, hull, tripodMast, turret } from './ship-parts.js';
 
@@ -242,5 +242,79 @@ export function australia() {
     gun(g, -26, y + 2.6, m * 4.5, m * 1.3);
   });
   flags(g, -93, dk(-93), 'jp');
+  return g.build();
+}
+
+/* アトランタ級防空巡洋艦：連装の5インチ砲塔を前後に3段ずつ重ねる */
+export function atlanta() {
+  const g = new ModelBuilder();
+  const L = 165;
+  const paint = { color: SEA_BLUE };
+  const h = hull(g, {
+    length: L,
+    beam: 16.2,
+    draft: 6.2,
+    freeboard: 5.8,
+    bowFreeboard: 9.4,
+    sternFreeboard: 5,
+    bowTaper: 0.5,
+    bowFullness: 1.8,
+    sternTaper: 0.2,
+    sternWidth: 0.4,
+    rake: 6,
+    color: SEA_BLUE,
+    deckColor: DECK_BLUE,
+    portholes: [2.4],
+  });
+  const dk = h.deckHeight;
+  const y = dk(0);
+  const addTwin = (x, z, up, direction, options) =>
+    turret(g, x, dk(x) + up, direction, 2, {
+      length: 5.4,
+      width: 4.9,
+      height: 2.6,
+      barrelLength: 5.2,
+      barrelRadius: 0.15,
+      barbette: up,
+      isSmall: true,
+      color: SEA_BLUE,
+      topColor: DARK_SEA_BLUE,
+      z,
+      ...options,
+    });
+  points([53, 0.7], [44.5, 3.2], [36, 5.7], [-55, 0.7], [-46.5, 3.2], [-38, 5.7]).forEach(([x, up]) =>
+    addTwin(x, 0, up, x > 0 ? 1 : -1),
+  );
+  g.mirror((m) => addTwin(-29, m * 5.2, 2.8, -1, { train: m * 0.5 }));
+  house(g, -42, 40, 9, y, 2.7, paint);
+  house(g, 14, 32, 8, y + 2.7, 2.6, paint);
+  let top = y + 5.3;
+  for (const [length, width] of points([13, 8.6], [11, 7.4]))
+    top = house(g, 24 - length / 2, 24 + length / 2, width, top, 2.5, {
+      isRounded: true,
+      hasWindows: true,
+      hasLip: true,
+      ...paint,
+    });
+  g.cylinder(24, top, 0, 1.8, 3, SEA_BLUE, { sides: 10 });
+  g.box(24, top + 3, 0, 1.4, 1.5, 4.6, LIGHT_GREY);
+  tripodMast(g, 18, y + 4, 22, 1, { top: 0, color: SEA_BLUE });
+  g.tube([18, y + 25, 0], [18, y + 34, 0], 0.18, LIGHT_GREY);
+  g.box(18.4, y + 27, 0, 0.3, 2.4, 3.4, LIGHT_GREY);
+  for (const x of [8, -9]) funnel(g, x, y + 2.7, 2.2, 12, { stretch: 1.5, ...paint, capColor: '#1b2024' });
+  house(g, -36, -18, 7, y + 2.7, 2.8, paint);
+  g.cylinder(-24, y + 5.5, 0, 1.8, 3.4, SEA_BLUE, { sides: 10 });
+  g.box(-24, y + 8.9, 0, 1.4, 1.5, 4.6, LIGHT_GREY);
+  g.tube([-19, y + 5, 0], [-19.6, y + 25, 0], 0.3, LIGHT_GREY, 5, 0.12);
+  g.mirror((m) => {
+    // 魚雷発射管
+    for (let i = 0; i < 4; i++)
+      g.tube([-4, y + 0.9, m * (5.4 + i * 0.6)], [3.6, y + 0.9, m * (5.4 + i * 0.6)], 0.28, STEEL, 6);
+    for (let i = 0; i < 2; i++) boat(g, 13 - i * 9, y + 2.8, m * 6, 7.4, 2.1);
+    for (const x of [28, 4, -16]) gun(g, x, y + 2.7, m * 4.2, m * 1.3, 0.7);
+  });
+  g.line([18, y + 33, 0], [-19.6, y + 24, 0]);
+  g.line([18, y + 30, 0], [L * 0.46, dk(L * 0.46) + 1, 0]);
+  flags(g, -L * 0.488, dk(-L * 0.488));
   return g.build();
 }

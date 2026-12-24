@@ -2,7 +2,7 @@
 
 https://106-.github.io/pacific-battles/
 
-五つの海戦を、ブラウザだけで再生できる3Dの俯瞰映像にしたサイトです。ビルドは不要で、このフォルダをそのまま GitHub Pages で配信できます。
+六つの海戦を、ブラウザだけで再生できる3Dの俯瞰映像にしたサイトです。ビルドは不要で、このフォルダをそのまま GitHub Pages で配信できます。
 
 <table>
   <tr>
@@ -11,9 +11,10 @@ https://106-.github.io/pacific-battles/
   </tr>
   <tr>
     <td width="50%"><a href="https://106-.github.io/pacific-battles/#/midway"><img src="img/readme/midway.jpg" alt="ミッドウェー海戦の再生画面"></a></td>
-    <td width="50%"><a href="https://106-.github.io/pacific-battles/#/mariana"><img src="img/readme/mariana.jpg" alt="マリアナ沖海戦の再生画面"></a></td>
+    <td width="50%"><a href="https://106-.github.io/pacific-battles/#/guadalcanal"><img src="img/readme/guadalcanal.jpg" alt="第三次ソロモン海戦の再生画面"></a></td>
   </tr>
   <tr>
+    <td width="50%"><a href="https://106-.github.io/pacific-battles/#/mariana"><img src="img/readme/mariana.jpg" alt="マリアナ沖海戦の再生画面"></a></td>
     <td width="50%"><a href="https://106-.github.io/pacific-battles/#/leyte-gulf"><img src="img/readme/leyte-gulf.jpg" alt="レイテ沖海戦の再生画面"></a></td>
   </tr>
 </table>
@@ -23,6 +24,7 @@ https://106-.github.io/pacific-battles/
 | `#/pearl-harbor` | 真珠湾攻撃（1941年12月） |
 | `#/coral-sea` | 珊瑚海海戦（1942年5月） |
 | `#/midway` | ミッドウェー海戦（1942年6月） |
+| `#/guadalcanal` | 第三次ソロモン海戦（1942年11月） |
 | `#/mariana` | マリアナ沖海戦（1944年6月） |
 | `#/leyte-gulf` | レイテ沖海戦（1944年10月） |
 
