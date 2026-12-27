@@ -1,9 +1,11 @@
 /* 艦を基準にした空襲の部品 */
 import { DEG } from '../../shared/math.js';
 import { addFlight } from '../../shared/show/aircraft.js';
-import { addBlast, addClouds, diveBomb, explode, torpedoAttack } from '../../shared/show/attacks.js';
+import * as attacks from '../../shared/show/attacks.js';
 import { poseAt, positionOn } from '../../shared/show/ships.js';
 import { addSplash } from '../../shared/world/effects/smoke-and-water.js';
+
+const { addBlast, addClouds, explode } = attacks;
 
 /** 海面から約1,000mに垂れこめた雲。攻撃隊はここから飛び出してくる */
 export const addLowClouds = (stage, [x, y] = [0, 0], options = {}) =>
@@ -18,40 +20,13 @@ export const addLowClouds = (stage, [x, y] = [0, 0], options = {}) =>
     ...options,
   });
 
-/**
- * 急降下爆撃。[時刻, 前後, 右舷側, 外れか] の並び。height は命中する甲板の高さ
- */
-export const bombShip = (stage, ship, bombs, { type = 'sb2c', height = 14, from = 40, ...options } = {}) =>
-  bombs.map(([time, forward, starboard, miss], i) =>
-    diveBomb(
-      stage,
-      type,
-      positionOn(ship, time, forward, starboard, miss ? 0 : height),
-      time,
-      from + ((i * 67) % 130),
-      {
-        miss,
-        lane: (i % 5) - 2,
-        strength: 1.4,
-        splashHeight: 115,
-        ...options,
-      },
-    ),
-  );
+/** 急降下爆撃。bombs の中身は shared/show/attacks.js を参照 */
+export const bombShip = (stage, ship, bombs, { type = 'sb2c', ...options } = {}) =>
+  attacks.bombShip(stage, type, ship, bombs, options);
 
-/**
- * 雷撃。[時刻, 前後, 方角, 設定] の並び。方角は艦首から見た機の来る向き（左舷が正）
- */
-export const torpedoShip = (stage, ship, torpedoes, common = {}) =>
-  torpedoes.map(([time, forward, angle, options], i) =>
-    torpedoAttack(stage, 'tbf', ship, forward, poseAt(ship, time).yaw / DEG + angle, time, {
-      lane: (i % 3) - 1,
-      distance: 640,
-      run: 5.2,
-      ...common,
-      ...options,
-    }),
-  );
+/** 雷撃。torpedoes の中身は shared/show/attacks.js を参照 */
+export const torpedoShip = (stage, ship, torpedoes, options) =>
+  attacks.torpedoShip(stage, 'tbf', ship, torpedoes, options);
 
 /** 機銃掃射。angle の方角から低く飛び込み、time に艦の真上を過ぎる */
 export function strafe(stage, type, ship, time, angle, lane = 0) {

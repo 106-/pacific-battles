@@ -45,7 +45,8 @@ header {
   z-index: 1;
   left: 57%;
   right: 3%;
-  top: 44%;
+  /* 地図の上で「南太平洋海戦」のピン（上から78.1%）のすぐ上に下端をそろえる。0.28 と 0.061 は #map の top から */
+  bottom: calc(var(--h) * 0.28 - var(--mh) * 0.061 + max(46px, 4vw));
 }
 h1 {
   font: 800 clamp(40px, 5.6vw, 92px)/1.16 var(--min);
@@ -169,7 +170,7 @@ footer p {
   border-top: 1px solid rgba(246, 241, 228, 0.25);
   padding-top: 20px;
 }
-@media (max-width: 820px) {
+@media (max-width: 1000px) {
   header {
     height: auto;
   }
@@ -210,10 +211,12 @@ footer p {
     right: -14px;
     top: 16px;
   }
-  .pin:nth-child(7) b {
+  .pin:nth-child(8) b {
     left: -14px;
     top: -24px;
   }
+}
+@media (max-width: 820px) {
   ul {
     grid-template-columns: minmax(0, 1fr);
   }

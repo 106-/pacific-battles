@@ -545,9 +545,12 @@ function buildNachiCollision() {
     [cx + 230, cy - 470],
     [cx + 100, cy - 190],
     [cx, cy],
-    [cx + 34, cy + 46],
-    [cx + 110, cy - 60],
-    [cx + 170, cy - 330],
+    // 船尾が最上に当たらないよう、横へ抜けてから南へ引き返す
+    [cx + 22, cy + 52],
+    [cx + 90, cy + 130],
+    [cx + 190, cy + 130],
+    [cx + 260, cy + 20],
+    [cx + 290, cy - 160],
   ];
   const collisionAt = nearestProgress(course, [cx, cy]);
 

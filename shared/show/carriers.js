@@ -6,7 +6,15 @@ import { offsetFrom, poseAt, positionOn } from './ships.js';
 import { onStageFrame } from './stage.js';
 
 /** 飛行甲板の高さ */
-export const DECK_HEIGHTS = { taiho: 13.6, shokaku: 19.4, hiyo: 17.6, shoho: 15.4, essex: 17.4, cvl: 15.6 };
+export const DECK_HEIGHTS = {
+  taiho: 13.6,
+  shokaku: 19.4,
+  hiyo: 17.6,
+  shoho: 15.4,
+  essex: 17.4,
+  cvl: 15.6,
+  yorktown: 17.4,
+};
 
 /** 末尾の数字を除いた艦型。shokaku0 → shokaku */
 const classOf = (ship) => ship.sizeOf || ship.model.replace(/0$/, '');

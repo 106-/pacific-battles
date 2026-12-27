@@ -1,0 +1,50 @@
+import { addFleets } from '../../../shared/show/fleets.js';
+import { fleets } from '../fleets.js';
+import { fromLonLat } from '../geography.js';
+import { addCollectedSalvos } from '../gunfire.js';
+import { buildAmericanLaunch } from './american-launch.js';
+import { buildChart } from './chart.js';
+import { buildChikuma } from './chikuma.js';
+import { buildCrossing } from './crossing.js';
+import { buildEnterprise } from './enterprise.js';
+import { buildFinalNight } from './final-night.js';
+import { buildHornet } from './hornet.js';
+import { buildJunyo } from './junyo.js';
+import { buildLaunch } from './launch.js';
+import { buildLowCloud } from './low-cloud.js';
+import { buildMarch } from './march.js';
+import { buildNightBomb } from './night-bomb.js';
+import { buildPorter } from './porter.js';
+import { buildReturning } from './returning.js';
+import { buildScuttle } from './scuttle.js';
+import { buildSearch } from './search.js';
+import { buildShokaku } from './shokaku.js';
+import { buildSmith } from './smith.js';
+import { buildTow } from './tow.js';
+import { buildZuiho } from './zuiho.js';
+
+/** 揺れの位相、粒の形、弾着の散らばりが作る順に決まるため、順序を変えると絵が変わる */
+export function buildScenes() {
+  addFleets(fleets, { fromLonLat, lastHour: 560, routeWidth: 260 });
+  buildChart();
+  buildMarch();
+  buildNightBomb();
+  buildSearch();
+  buildLaunch();
+  buildZuiho();
+  buildAmericanLaunch();
+  buildCrossing();
+  buildHornet();
+  buildShokaku();
+  buildChikuma();
+  buildPorter();
+  buildEnterprise();
+  buildSmith();
+  buildJunyo();
+  buildLowCloud();
+  buildTow();
+  buildScuttle();
+  buildFinalNight();
+  buildReturning();
+  addCollectedSalvos();
+}

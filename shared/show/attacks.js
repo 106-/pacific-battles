@@ -1,11 +1,11 @@
 /* 攻撃の演出。機の動き、投下、命中を、命中の時刻から逆算してまとめて組み立てる */
 import { DEG, mix, pos } from '../math.js';
-import { addTracers } from '../world/effects/lights-and-fire.js';
+import { addShells, addTracers } from '../world/effects/lights-and-fire.js';
 import { addParticles, MOTION } from '../world/effects/particles.js';
 import { addExplosion, addSplash } from '../world/effects/smoke-and-water.js';
 import { addTorpedoTrack } from '../world/effects/water-surface.js';
-import { addFlight, dropBomb } from './aircraft.js';
-import { positionOn } from './ships.js';
+import { addFlight, dropBomb, planePose } from './aircraft.js';
+import { poseAt, positionOn } from './ships.js';
 
 /** 爆発の一覧。音、カメラの揺れ、照り返しに使う。isDark なら光らない */
 export const blasts = [];
@@ -114,6 +114,35 @@ export function launchTorpedo(stage, from, ship, offset, time, run, options = {}
   torpedoHit(stage, hull.setY(0), time, splashHeight);
 }
 
+/**
+ * 1隻への急降下爆撃をまとめて組む。bombs は [時刻, 前後, 右舷側, 外れか] の並び。height は命中する甲板の高さ
+ */
+export const bombShip = (stage, type, ship, bombs, { height = 14, from = 40, ...options } = {}) =>
+  bombs.map(([time, forward, starboard, miss], i) =>
+    diveBomb(
+      stage,
+      type,
+      positionOn(ship, time, forward, starboard, miss ? 0 : height),
+      time,
+      from + ((i * 67) % 130),
+      { miss, lane: (i % 5) - 2, strength: 1.4, splashHeight: 115, ...options },
+    ),
+  );
+
+/**
+ * 1隻への雷撃をまとめて組む。torpedoes は [時刻, 前後, 方角, 設定] の並び。方角は艦首から見た機の来る向き（左舷が正）
+ */
+export const torpedoShip = (stage, type, ship, torpedoes, common = {}) =>
+  torpedoes.map(([time, forward, angle, options], i) =>
+    torpedoAttack(stage, type, ship, forward, poseAt(ship, time).yaw / DEG + angle, time, {
+      lane: (i % 3) - 1,
+      distance: 640,
+      run: 5.2,
+      ...common,
+      ...options,
+    }),
+  );
+
 /** 炎を引いて落ちる機。burnFrom は経路のどこ（0〜1）から燃えるか */
 export function shootDown(stage, type, points, t0, t1, { scale = 2.2, burnFrom = 0.25 } = {}) {
   addFlight(stage, type, points, t0, t1, { scale, bank: 0.4 });
@@ -181,3 +210,24 @@ export const addClouds = (stage, center, options) =>
     colB: '#cfd4d4',
     ...options,
   });
+
+/**
+ * 戦闘機の射撃を加える関数を作る。random は散らばりの乱数。list は [撃つ飛行, 編隊の番号, 撃たれる飛行, 編隊の番号, 始, 終] の並び
+ */
+export const createFighterGuns = (random) => (stage, list) => {
+  const scattered = (width) => (random() - 0.5) * width;
+  const bullets = [];
+  for (const [attacker, index, target, targetIndex, t0, t1] of list)
+    for (let time = t0; time < t1; time += 0.05) {
+      const muzzle = planePose(attacker, time, index);
+      const wing = new THREE.Vector3(3, 0, 4.4 * (bullets.length % 2 ? 1 : -1)).multiplyScalar(attacker.scale);
+      const from = muzzle.position.clone().add(wing.applyQuaternion(muzzle.quaternion));
+      const aim = planePose(target, time + 0.22, targetIndex).position;
+      const to = from
+        .clone()
+        .lerp(aim, 1.5)
+        .add(new THREE.Vector3(scattered(16), scattered(16), scattered(16)));
+      bullets.push([from, to, time, time + 0.33, 0]);
+    }
+  addShells(stage, bullets, [4.4, 2.6, 0.9]);
+};

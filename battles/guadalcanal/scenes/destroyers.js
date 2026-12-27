@@ -132,9 +132,9 @@ function buildYudachi() {
   ]);
   const aaronWard = sail('AAF', 'ddus2', '駆逐艦 アーロン・ワード', [
     [260, -560],
-    [190, -360],
-    [160, -60],
-    [150, 190],
+    [130, -370],
+    [50, -110],
+    [20, 140],
   ]);
   const monssen = sail(
     'MOF',

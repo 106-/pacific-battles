@@ -92,7 +92,9 @@ function moveCamera(shot, time, elapsed) {
     camera.fov = shot.fov * (camera.aspect < 1 ? 1.38 : 1);
   }
   const distance = camera.position.distanceTo(state.lookAt);
-  camera.near = isWide() ? battle.wideNear || 500 : clamp(Math.min(camera.position.y * 0.12, distance * 0.05), 1.2, 40);
+  // 近いほど遠くの前後があいまいになる。高い空から陸を見下ろすカットは、shot.near で大きくする
+  const near = clamp(Math.min(camera.position.y * 0.12, distance * 0.05), 1.2, 40);
+  camera.near = isWide() ? battle.wideNear || 500 : (state.mode === MODE.show && shot.near) || near;
   camera.far = isWide() ? 260000 : 70000;
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();

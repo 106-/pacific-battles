@@ -96,7 +96,7 @@ export function addWakeAndTrail(ship, length, beam, t0, t1, width = beam * 0.62)
     const { position, yaw } = poseAt(ship, time);
     return { position, yaw: ship.isAstern ? yaw + Math.PI : yaw };
   };
-  addWakeTrail(ship.stage, course, t0, t1, width, length);
+  ship.trail = addWakeTrail(ship.stage, course, t0, t1, width, length);
   addWake(ship, length, beam, 1.25);
   if (ship.isAstern) {
     ship.wake.rotation.y = Math.PI;
@@ -207,7 +207,10 @@ export function updateShip(ship, time) {
   ship.body.rotation.set(roll, 0, pitch);
   ship.body.position.y = ship.lift || 0;
 
-  if (ship.wake) setWakeStrength(ship, ship.wakeStrength ? ship.wakeStrength(time) : 1);
+  if (ship.wake) {
+    ship.wake.position.y = attitude.sink; // 艦が沈み込んでも、航跡は水面に残す
+    setWakeStrength(ship, ship.wakeStrength ? ship.wakeStrength(time) : 1);
+  }
   if (ship.visibleDuring) ship.node.visible = time >= ship.visibleDuring[0] && time < ship.visibleDuring[1];
   ship.onUpdate?.(time);
 }
@@ -230,4 +233,29 @@ export const createSailingShips =
     const [length, beam] = sizes[options.sizeOf || [model].flat()[0]] || [118, 11];
     const ship = addShip(stage, id, model, { length, path: course, pathTime, ...options });
     return addWakeAndTrail(ship, length, beam, pathTime[0], trailEnd, beam * (options.trailWidth || 0.62));
+  };
+
+/** 基準の点と向きから見た [前, 右] を [東, 北] に直す関数を作る */
+export function frame([x, y], heading) {
+  const pose = { position: pos(x, y), yaw: heading * DEG };
+  return (forward, starboard = 0) => {
+    const point = offsetFrom(pose, forward, starboard);
+    return [point.x, -point.z];
+  };
+}
+
+/**
+ * 同じ向きへまっすぐ進む艦の一団を置く関数を作る。addSailingShip は作品ごとの、艦を1隻置く関数
+ * ships: [id, 形, 前, 右, 名前, その他の options] の並び。前と右は origin から見た位置
+ */
+export const createFormations =
+  (addSailingShip) =>
+  (stage, { origin, heading, distance, period }, ships) => {
+    const at = frame(origin, heading);
+    return ships.map(([id, model, forward, starboard, name = null, options = {}]) =>
+      addSailingShip(stage, id, model, straightPath(...at(forward, starboard), heading, distance), period, {
+        name,
+        ...options,
+      }),
+    );
   };

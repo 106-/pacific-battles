@@ -1,8 +1,8 @@
 /* 隊列の崩れた撃ち合い。比叡に体当たり寸前まで迫るラフィーと、艦橋を撃ち抜かれるサンフランシスコ */
 import { explode } from '../../../shared/show/attacks.js';
 import { burnShip, fireGlows } from '../../../shared/show/fires.js';
-import { path, positionOn, slowToStop, straightPath } from '../../../shared/show/ships.js';
-import { stages } from '../../../shared/show/stage.js';
+import { nearestProgress, path, positionOn, slowToStop, straightPath } from '../../../shared/show/ships.js';
+import { onStageFrame, stages } from '../../../shared/show/stage.js';
 import { pos } from '../../../shared/math.js';
 import { addStarShell, bombard, every, strafe, trackWithSearchlight } from '../gunfire.js';
 import { addSailingShip, frame } from '../ships.js';
@@ -10,6 +10,10 @@ import { addSailingShip, frame } from '../ships.js';
 const PERIOD = [142, 189];
 /** ラフィーが比叡の艦首をかすめる時刻 */
 const NEAR_MISS_AT = 162.4;
+/** すれ違うカットが終わる時刻 */
+const PASSED_AT = 167.8;
+/** ラフィーが航路を走りきる秒数 */
+const LAFFEY_TRAVEL_TIME = 38;
 
 export function buildMelee() {
   const stage = stages.melee;
@@ -43,8 +47,8 @@ export function buildMelee() {
     sail('OBD', 'fletcher', '駆逐艦 オバノン', [
       [-500, -760],
       [-460, -520],
-      [-560, -260],
-      [-820, -100],
+      [-520, -260],
+      [-600, -20],
     ]),
     sail(
       'CUD',
@@ -123,14 +127,22 @@ function buildLaffey(stage, hiei) {
     const point = positionOn(hiei, NEAR_MISS_AT + seconds, forward, starboard);
     return [point.x, -point.z];
   };
-  return addSailingShip(
-    stage,
-    'LAD',
-    'ddus2',
-    path(across(-16, 330, 430), across(-8, 220, 220), across(0, 142, 0), across(6, 90, -120), across(16, -60, -250)),
-    [NEAR_MISS_AT - 18, NEAR_MISS_AT + 20],
-    { name: '駆逐艦 ラフィー' },
+  const crossing = across(0, 160, 0);
+  const course = path(
+    across(-16, 330, 430),
+    across(-8, 235, 220),
+    crossing,
+    across(6, 100, -125),
+    across(16, -60, -250),
   );
+  // 艦首の前に着く時刻を合わせる。遅れると、進んでくる比叡の船体に重なる
+  const start = NEAR_MISS_AT - nearestProgress(course, crossing) * LAFFEY_TRAVEL_TIME;
+  const laffey = addSailingShip(stage, 'LAD', 'ddus2', course, [start, start + LAFFEY_TRAVEL_TIME], {
+    name: '駆逐艦 ラフィー',
+  });
+  // 比叡が航跡の上へ進むと、ラフィーが船体を突き抜けた跡に見えるので、すれ違うカットのあとは消す
+  onStageFrame(stage, (time) => (laffey.trail.visible = time < PASSED_AT));
+  return laffey;
 }
 
 function buildHieiFires(stage, hiei, laffey) {

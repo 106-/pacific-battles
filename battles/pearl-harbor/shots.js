@@ -51,6 +51,7 @@ const circleShip =
 /**
  * from〜to 秒のあいだ、stage を画角 fov で映す
  * labels: 名札を出す艦のid、地名のグループ / showFates: 名札に各艦の結末を添える
+ * near: これより手前は映さない。高い空から陸を見下ろすとき、岸がちらつかないように大きくする
  */
 export const shots = [
   {
@@ -277,7 +278,7 @@ export const shots = [
       look: fromFordIsland(330, 30, -190),
     }),
   },
-  { from: 165.8, to: 171.3, stage: 'harbor', fov: 50, camera: followArizonaBomb },
+  { from: 165.8, to: 171.3, stage: 'harbor', fov: 50, near: 36, camera: followArizonaBomb },
   {
     from: 171.3,
     to: 179.5,

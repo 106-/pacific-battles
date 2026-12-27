@@ -37,7 +37,7 @@ export function buildSearchlight() {
   const sterett = addSailingShip(stage, 'STF', 'ddus', path(at(300, -460), at(170, -640), at(-20, -700)), PERIOD, {
     name: '駆逐艦 ステレット',
   });
-  const laffey = addSailingShip(stage, 'LAF', 'ddus2', path(at(120, -500), at(-60, -640), at(-260, -660)), PERIOD, {
+  const laffey = addSailingShip(stage, 'LAF', 'ddus2', path(at(260, -330), at(170, -450), at(110, -560)), PERIOD, {
     name: '駆逐艦 ラフィー',
   });
 

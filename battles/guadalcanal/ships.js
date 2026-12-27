@@ -1,9 +1,10 @@
 /* 第三次ソロモン海戦の艦の大きさと、隊列の組み立て */
 import { ModelBuilder } from '../../shared/models/geometry.js';
-import { createSailingShips, offsetFrom, sideDefaults, straightPath } from '../../shared/show/ships.js';
-import { DEG, pos } from '../../shared/math.js';
+import { createFormations, createSailingShips, sideDefaults } from '../../shared/show/ships.js';
 import { onStageFrame } from '../../shared/show/stage.js';
 import { shipMaterial } from '../../shared/world/materials.js';
+
+export { frame } from '../../shared/show/ships.js';
 
 export const american = sideDefaults('us', 46);
 export const japanese = sideDefaults('jp', 46);
@@ -59,28 +60,7 @@ export function addSailingShip(stage, id, model, course, period, options = {}, t
   );
 }
 
-/** 基準の点と向きから見た [前, 右] を [東, 北] に直す関数を作る */
-export function frame([x, y], heading) {
-  const pose = { position: pos(x, y), yaw: heading * DEG };
-  return (forward, starboard = 0) => {
-    const point = offsetFrom(pose, forward, starboard);
-    return [point.x, -point.z];
-  };
-}
-
-/**
- * 同じ向きへまっすぐ進む艦の一団を置く
- * ships: [id, 形, 前, 右, 名前, その他の options] の並び。前と右は origin から見た位置
- */
-export function addFormation(stage, { origin, heading, distance, period }, ships) {
-  const at = frame(origin, heading);
-  return ships.map(([id, model, forward, starboard, name = null, options = {}]) =>
-    addSailingShip(stage, id, model, straightPath(...at(forward, starboard), heading, distance), period, {
-      name,
-      ...options,
-    }),
-  );
-}
+export const addFormation = createFormations(addSailingShip);
 
 /** 海面に出た潜望鏡 */
 export function addPeriscope(stage, position, t0, t1) {

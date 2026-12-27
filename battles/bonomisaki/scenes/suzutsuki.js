@@ -55,7 +55,7 @@ function buildSasebo() {
     'akizuki',
     path([4650, 1180], [4860, 1420], [5060, 1680], [5230, 1960]),
     [370, 402],
-    { ...DAMAGED, calm: true },
+    { ...DAMAGED, calm: true, wakeStrength: () => 0.35 },
   );
   burnShip(ship, {
     t0: 366,
